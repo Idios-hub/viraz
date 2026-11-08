@@ -104,7 +104,7 @@
 | #16 | Reminders, schedules, and notifications |
 | #17 | Localization and accessibility |
 | #18 | Provider integration and credential lifecycle |
-| #19 | Backup, export/import, and recovery |
+| #20 | Backup, export/import, and recovery |
 
 Issue #14 is a closed duplicate of #13.
 
