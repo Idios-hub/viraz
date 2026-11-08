@@ -59,3 +59,12 @@ Side-effecting operations should be idempotent where possible, cancellable befor
 ## 8. Threat model to validate
 
 Create abuse cases and tests for prompt injection, malicious skills, compromised model/provider, hostile documents/web pages, path traversal, symlink/reparse-point attacks, process abuse, credential leakage, network exfiltration, sandbox escape, replay/false wake, unauthorized audio capture, approval spoofing, and resource exhaustion. Validate mitigations on the target Windows 10 host.
+
+
+## 9. Related specifications
+
+- COMPONENTS.md describes the policy and tool-gateway contracts.
+- SKILLS.md defines the skill trust lifecycle and permission manifest.
+- INTEGRATIONS.md defines external data flows and provider/credential boundaries.
+- MEMORY.md and DATA.md define retention, export, deletion, and recovery semantics.
+- TESTING.md defines the required security and denial-path regression tests.
