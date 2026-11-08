@@ -56,3 +56,14 @@ The target development machine is reported as Windows 10, Quadro P1000 (4 GB VRA
 - Mandatory cloud inference or remote audio processing.
 - A single hard-coded model, STT, TTS, or wake-word provider.
 - Premature selection of GUI toolkit, database, or sandbox implementation.
+
+
+## 8. Detailed companion specifications
+
+The logical architecture in this document is complemented by:
+- COMPONENTS.md for API boundaries, event envelopes, tool proposals, task lifecycle, cancellation, and system invariants.
+- MODELS.md for model roles, provider neutrality, local hardware constraints, and candidate evaluation.
+- INTEGRATIONS.md for external service boundaries, network access, credentials, and untrusted web content.
+- SKILLS.md for the skill manifest, trust lifecycle, and isolated execution rules.
+- DATA.md and MEMORY.md for storage domains, retention, user control, export, deletion, and recovery.
+- TESTING.md for the measurable evidence required before a capability is considered ready.
