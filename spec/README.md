@@ -1,40 +1,44 @@
 # Viraz Specification
 
-> Status: initial architecture discussion draft — not an implementation contract.
-> Language: Persian and English. Repository: `m-mdy-m/viraz`.
+> Status: architecture and product discussion baseline. No implementation contract is frozen unless marked Accepted in DECISIONS.md.
 
-## Purpose
+Viraz is a Windows-first, privacy-conscious personal assistant with three first-class interfaces: a Jarvis-like voice assistant, a desktop application, and a CLI. Persian and English are first-class interaction languages.
 
-Viraz is a privacy-conscious personal assistant with a Jarvis-like voice experience, a desktop application, and a CLI. It should combine local models with explicit tools, memory, skills, and optional online capabilities rather than expecting one small model to do everything.
+## Confirmed decisions
 
-## Current confirmed decisions
+- Interfaces: voice + desktop GUI + CLI, sharing application services and authorization policy.
+- Languages: Persian and English, with automatic language handling and mixed-language utterances.
+- Voice activation: optional wake-word mode with configurable phrases. Initial examples: Hey Viraz, Hello Viraz, Viraz; aliases such as Jarvis or Jarviz may be configured.
+- Push-to-talk: keyboard shortcut and desktop microphone button.
+- Privacy: disabling continuous wake-word listening leaves PTT and text input available. In PTT-only mode, microphone capture begins only after explicit user action.
+- Autonomy: broader autonomy inside a constrained sandbox; explicit approval for every operation outside it.
+- High-impact actions: voice recognition is not authorization. Reboot, shutdown, destructive file operations, credential access, and similar actions require confirmation.
 
-- **Interfaces:** voice assistant + desktop GUI + CLI. They are peers over shared application services; none is the source of truth for business logic.
-- **Languages:** Persian and English, with automatic language detection and the ability to switch within a conversation.
-- **Voice activation:** configurable wake phrases such as `Hey Viraz`, `Hello Viraz`, and `Viraz`. Natural commands that address the assistant by name should be supported where technically reliable.
-- **Push-to-talk:** supported through a configurable keyboard shortcut and a desktop microphone button.
-- **Privacy:** continuous wake-word listening is optional and can be disabled. Disabling it must not disable push-to-talk. In PTT-only mode, audio capture starts only after an explicit key/button action.
-- **Execution permissions:** broader autonomy is allowed inside a constrained sandbox. Actions outside the sandbox require explicit user approval.
-- **Sensitive actions:** recognizing a spoken command is not equivalent to authorizing it. Reboot, shutdown, destructive file operations, credential access, and other high-impact actions follow explicit confirmation and permission policies.
+## Specification map
 
-## Architecture principles
+| Document | Responsibility |
+|---|---|
+| PRODUCT.md | Product goals, interfaces, user-visible behavior, MVP boundaries |
+| ARCHITECTURE.md | Logical components, boundaries, data/control flow |
+| VOICE.md | Wake-word, PTT, audio lifecycle, privacy, provider contracts |
+| SECURITY.md | Threat model, sandbox, permissions, approvals, audit |
+| DECISIONS.md | Accepted decisions and unresolved choices |
+| REQUIREMENTS.md | Requirement IDs, traceability, acceptance evidence |
+| ROADMAP.md | Staged delivery plan and issue dependencies |
 
-1. Keep the core, interfaces, model providers, tools, memory, and skills separated behind documented contracts.
-2. Prefer local-first processing; make network access explicit, observable, and policy-controlled.
-3. Do not bind the system to one LLM, STT, TTS, or wake-word provider.
-4. Separate conversational reasoning from deterministic tool execution and authorization.
-5. Treat memory, skill creation, dataset curation, and model training as distinct evolution paths.
-6. Never let an agent silently weaken its own sandbox, permission policy, or audit controls.
-7. Make important behavior testable, observable, and reversible.
+## Design principles
 
-## Documents
+1. Local-first by default; network access is explicit and policy-controlled.
+2. Provider-neutral contracts for LLM, STT, TTS, wake-word, storage, and tools.
+3. Separate language reasoning from deterministic validation, authorization, and execution.
+4. Separate memory, skill evolution, dataset curation, and model evolution.
+5. Generated code and retrieved content are untrusted until validated.
+6. Security policy and audit controls cannot be modified by the agent or its skills.
+7. Prefer measurable prototypes over premature framework/provider decisions.
+8. Every interface uses the same permission model; no interface is a privilege bypass.
 
-- [Architecture](ARCHITECTURE.md) — logical components and boundaries.
-- [Product requirements](PRODUCT.md) — interfaces and user-facing behavior.
-- [Voice and audio](VOICE.md) — wake word, PTT, listening modes, and audio lifecycle.
-- [Security model](SECURITY.md) — sandbox, permissions, approvals, and audit.
-- [Decision log](DECISIONS.md) — accepted decisions and unresolved questions.
+## Status
 
-## Scope of this draft
+These documents record decisions and questions before implementation. They do not select a GUI toolkit, audio stack, wake-word engine, STT/TTS provider, model, database, sandbox technology, or packaging framework. Those choices require evidence on the target Windows 10 machine.
 
-This is a starting point for discussion. It intentionally does not select final model sizes, frameworks, audio providers, databases, packaging systems, or Windows integration APIs. Those choices require focused issues, compatibility checks, and measurable prototypes before implementation.
+See REQUIREMENTS.md and ROADMAP.md for traceability and the discussion sequence.
