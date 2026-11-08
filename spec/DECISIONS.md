@@ -1,39 +1,43 @@
 # Architecture Decision Log
 
-> Status: living discussion record. “Accepted” means agreed direction, not completed implementation.
+> Accepted means agreed for specification work; it does not mean implemented or technically validated.
 
 ## Accepted decisions
 
-| ID | Decision | Rationale |
+| ID | Decision | Notes |
 |---|---|---|
-| D-001 | Product name is Viraz. | User-created project/repository. |
-| D-002 | Support Persian and English with automatic language handling. | Required interaction languages. |
-| D-003 | Provide voice assistant, desktop GUI, and CLI. | Multiple complementary interfaces. |
-| D-004 | Support configurable wake phrases, including “Hey Viraz”, “Hello Viraz”, and “Viraz”. | Natural hands-free activation. |
-| D-005 | Support PTT by keyboard shortcut and GUI button. | Explicit, predictable voice activation. |
-| D-006 | Continuous listening is optional and can be disabled. PTT remains available when it is off. | Privacy and independent interaction modes. |
-| D-007 | Permit broader autonomy inside a constrained sandbox; require approval for operations outside it. | User preference with a clear trust boundary. |
-| D-008 | Voice recognition does not authorize high-impact actions. | Prevent accidental or malicious execution. |
-| D-009 | Keep model, STT, TTS, wake-word, and tool providers replaceable. | Avoid premature provider lock-in. |
+| D-001 | Product name is Viraz. | Canonical assistant/product name. |
+| D-002 | Persian and English are first-class languages. | Automatic language handling; mixed-language utterances should work. |
+| D-003 | Provide voice assistant, desktop GUI, and CLI. | Peer interfaces over shared services and policy. |
+| D-004 | Support optional, configurable wake phrases. | Examples: Hey Viraz, Hello Viraz, Viraz; Jarvis/Jarviz may be configured as aliases. |
+| D-005 | Support PTT through configurable keyboard shortcut and desktop button. | PTT is independent of wake-word mode. |
+| D-006 | Continuous wake-word listening can be disabled without disabling PTT or text input. | PTT-only mode captures no audio before explicit activation. |
+| D-007 | Broader autonomy inside constrained sandbox; explicit approval outside it. | Validate sandbox boundaries on Windows. |
+| D-008 | A transcript or wake phrase is not authorization. | High-impact actions require explicit confirmation. |
+| D-009 | Keep model, STT, TTS, wake-word, and tool providers replaceable. | Avoid lock-in before benchmarks. |
+| D-010 | Raw audio is not retained by default. | Diagnostics/retention require explicit opt-in and controls. |
+| D-011 | Generated skills/models cannot weaken policy, sandbox, or audit controls. | Security controls are outside agent-editable scope. |
 
 ## Open decisions
 
-| ID | Question | Required evidence / next step |
+| ID | Question | Evidence / next step |
 |---|---|---|
-| O-001 | What is the first-release GUI toolkit and layout? | Compare Windows support, accessibility, packaging, and maintenance. |
-| O-002 | Which wake-word engine and exact phrase set? | Prototype Persian/English false-accept and false-reject tests. |
-| O-003 | Which audio capture and device API? | Windows 10 prototype covering device changes and permissions. |
-| O-004 | Which STT provider(s), including whether Hex is viable? | Verify current Windows support; benchmark Persian/English WER/CER, latency, RAM/VRAM. |
-| O-005 | Which TTS provider and voice options? | Compare offline quality, Persian support, latency, and licensing. |
-| O-006 | Which local LLM(s) and routing strategy? | Benchmark on target Quadro P1000 4 GB / 32 GB RAM; test fallback and context limits. |
-| O-007 | Is a custom 30M/50M model useful, and for which bounded task? | Define task-specific dataset and evaluation before training. |
-| O-008 | What sandbox technology is viable on Windows 10? | Prototype filesystem/process/network isolation and fail-closed behavior. |
-| O-009 | What are the default memory, transcript, and log retention policies? | Privacy review and user controls. |
-| O-010 | Which tools and Windows operations are in MVP? | Prioritize use cases and assign risk tiers. |
-| O-011 | Which storage/index technology is appropriate? | Compare durability, search, encryption, backup, and portability. |
-| O-012 | How are skills authored, signed/versioned, reviewed, and rolled back? | Define manifest schema and lifecycle. |
-| O-013 | What packaging, updates, startup, and crash-recovery model is required? | Windows deployment prototype. |
+| O-001 | Which desktop GUI toolkit and information architecture? | Windows support, accessibility, packaging, resource use, maintainability. |
+| O-002 | Which wake-word engine and phrase/alias set? | Persian/English false-accept and false-reject testing. |
+| O-003 | Which microphone capture/audio device API? | Windows prototype: permissions, device switching, mute, interruption. |
+| O-004 | Which STT provider(s), including Hex viability? | Verify current Windows support; benchmark WER/CER, latency, RAM/VRAM. |
+| O-005 | Which TTS provider and voice options? | Persian/English quality, offline support, latency, licensing. |
+| O-006 | Which local LLM(s) and routing strategy? | Reproducible benchmark on Quadro P1000 4 GB / 32 GB RAM. |
+| O-007 | Is a custom 30M/50M model useful, and for which bounded task? | Dataset, evaluation set, success threshold, cost estimate. |
+| O-008 | Which Windows sandbox/isolation mechanism is viable? | Prototype filesystem/process/network boundaries and fail-closed behavior. |
+| O-009 | What are memory, transcript, and audit-log retention defaults? | Data classification, review/export/deletion, encryption, backup. |
+| O-010 | Which OS tools and actions belong in MVP? | Risk tiers, permission matrix, Windows validation. |
+| O-011 | Which storage and search/index technology? | Durability, encryption, portability, backup, performance. |
+| O-012 | How are skills authored, reviewed, versioned, enabled, and revoked? | Manifest schema, trust lifecycle, rollback. |
+| O-013 | What packaging, updates, startup, and crash-recovery model? | Windows deployment prototype. |
+| O-014 | What is default voice response behavior? | TTS defaults, interruption, output device, voice settings. |
+| O-015 | What are exact PTT interaction semantics? | Hold-to-talk, toggle-to-talk, key release, timeout behavior. |
 
 ## Change process
 
-When a decision is made, update this file and the relevant specification. For consequential changes, add a short ADR with context, alternatives, decision, and consequences. Do not treat unresolved options as implementation commitments.
+Record consequential decisions here and update the affected specification. For significant alternatives, add an ADR with context, options, decision, and consequences. Unresolved questions are not implementation commitments.
