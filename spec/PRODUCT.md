@@ -70,3 +70,12 @@ Viraz is a personal assistant that can be addressed naturally by voice, used thr
 - What are default retention periods for audio, transcripts, tool logs, and durable memory?
 - What offline/degraded behavior is required for each provider failure?
 - What accessibility, localization, and notification requirements apply?
+
+
+## Related specifications
+
+- VISION.md describes the long-term product identity and success criteria.
+- UX.md details the voice, desktop, CLI, Persian/English, and accessibility experience.
+- INTEGRATIONS.md defines network and provider boundaries for web, weather, reminders, and developer tools.
+- MEMORY.md and DATA.md define what is stored and how the user controls it.
+- SECURITY.md defines what the assistant is allowed to do and when approval is mandatory.
