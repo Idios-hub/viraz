@@ -50,9 +50,9 @@
 | VRZ-SEC-005 | Model output, transcripts, files, and web content are untrusted input | SECURITY | #4, #15 |
 | VRZ-SEC-006 | Credentials are isolated, scoped, redacted, and revocable | SECURITY, INTEGRATIONS | #18 |
 | VRZ-MEM-001 | Transient context, memory, documents, transcripts, and audit have distinct lifecycles | MEMORY, DATA | #7, #11 |
-| VRZ-MEM-002 | User can inspect, correct, export, and delete durable memory | MEMORY | #7, #19 |
+| VRZ-MEM-002 | User can inspect, correct, export, and delete durable memory | MEMORY | #7, #20 |
 | VRZ-DATA-001 | Storage/index choices are evidence-based and portable | DATA | #11 |
-| VRZ-DATA-002 | Backup, import/export, and recovery are specified and tested | DATA | #19 |
+| VRZ-DATA-002 | Backup, import/export, and recovery are specified and tested | DATA | #20 |
 
 ## Skills and models
 
@@ -71,7 +71,7 @@
 | VRZ-TEST-001 | Functional, integration, E2E, security, and hardware test layers are defined | TESTING | #12 |
 | VRZ-TEST-002 | Voice and model evaluation sets have provenance and reproducible metrics | TESTING, VOICE, MODELS | #2, #5, #12 |
 | VRZ-REL-001 | Install, update, startup, recovery, and uninstall behavior is specified | PRODUCT | #13 |
-| VRZ-REL-002 | Backup, migration, and downgrade behavior protects user data | DATA | #13, #19 |
+| VRZ-REL-002 | Backup, migration, and downgrade behavior protects user data | DATA | #13, #20 |
 
 ## Completion evidence
 
