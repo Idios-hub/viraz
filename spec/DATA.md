@@ -91,4 +91,4 @@ An index should be rebuildable from authorized source files and metadata. A dama
 - What are the retention defaults and deletion guarantees?
 - Is multi-device synchronization in scope, or explicitly deferred?
 
-See Issues #7, #11, and #19.
+See Issues #7, #11, and #20.
