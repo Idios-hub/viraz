@@ -53,7 +53,7 @@
 | O-017 | How do reminders and scheduled tasks behave? | Time zone, recurrence, missed schedule, notifications, persistence; Issue #16. |
 | O-018 | What are multilingual UI and accessibility requirements? | Persian RTL, English LTR, mixed scripts, keyboard/screen-reader tests; Issue #17. |
 | O-019 | What provider credential and secret-handling model is acceptable? | Windows credential storage, scopes, redaction, revocation; Issue #18. |
-| O-020 | What backup/export/import and recovery guarantees are required? | Portability, encryption, restore, deletion semantics; Issue #19. |
+| O-020 | What backup/export/import and recovery guarantees are required? | Portability, encryption, restore, deletion semantics; Issue #20. |
 
 ## Decision record template
 
