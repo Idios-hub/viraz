@@ -98,4 +98,4 @@ The project must decide:
 - How backups interact with deletion.
 - Whether memory is encrypted by default and how recovery keys are handled.
 
-See Issue #7 for memory/transcript privacy and Issue #19 for backup/export/recovery.
+See Issue #7 for memory/transcript privacy and Issue #20 for backup/export/recovery.
