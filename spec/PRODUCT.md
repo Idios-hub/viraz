@@ -1,62 +1,72 @@
 # Product Requirements
 
-> Status: initial requirements draft for discussion.
+> Status: product baseline for discussion. Requirement identifiers are defined in REQUIREMENTS.md.
 
-## Product vision
+## Vision
 
-Viraz is a personal assistant that can be addressed naturally by voice, used through a desktop application, and controlled through a CLI. All interfaces share one permission model, memory, skill registry, and task history.
+Viraz is a personal assistant that can be addressed naturally by voice, used through a desktop application, and controlled through a CLI. All interfaces share the same application services, permission policy, memory, skills, and task history.
 
-## Confirmed user experience
+## Confirmed experience
 
-- Support Persian and English; detect the language automatically and allow mixed-language conversations.
-- Provide a Jarvis-like voice interaction with configurable wake phrases.
-- Provide push-to-talk using both a configurable keyboard shortcut and an explicit desktop button.
-- Allow continuous listening to be disabled without disabling push-to-talk.
-- Provide a desktop GUI for conversation, microphone/listening state, approvals, skills, settings, and activity history.
-- Provide a CLI for interactive use, scripting, diagnostics, and administration.
-- Keep sensitive actions subject to permission checks and approval even when requested by voice.
+- Persian and English are first-class languages; detect language automatically and handle mixed-language utterances.
+- Jarvis-like voice interaction with optional configurable wake phrases: Hey Viraz, Hello Viraz, Viraz. User-configured aliases may include Jarvis or Jarviz.
+- Push-to-talk through a configurable keyboard shortcut and desktop microphone button.
+- Disabling continuous wake-word listening does not disable PTT or text input.
+- Desktop GUI exposes conversation, microphone/listening state, approvals, activity, skills, providers, and privacy settings.
+- CLI supports interactive use, scripts, diagnostics, and administration.
+- Sensitive actions use the same policy regardless of whether requested by voice, GUI, or CLI.
 
-## Interface responsibilities
+## Interface requirements
 
-### Voice
-- Show or audibly communicate whether wake-word listening or active recording is enabled.
-- Give clear feedback when recording starts/stops and when a command needs approval.
-- Support cancellation and interruption.
-- Never imply that a command ran merely because it was transcribed.
+### Voice assistant
+- Show a persistent distinction between wake-word monitoring and active command recording.
+- Provide clear start/stop, mute, cancel, timeout, and approval feedback.
+- Treat assistant name/alias as a routing cue, never as authentication.
+- Never imply execution merely because speech was recognized.
 
-### Desktop
-- Show microphone and listening mode state persistently.
-- Offer obvious controls for enabling/disabling wake-word listening and PTT.
-- Display pending approvals with the exact action, target, and consequences.
-- Provide controls for memory, skills, providers, and privacy/retention settings.
+### Desktop application
+- Display microphone, wake-word, PTT, and active-recording states.
+- Provide explicit independent controls for wake-word listening and PTT.
+- Show pending approvals with exact action, target, arguments, and consequences.
+- Provide accessible controls for memory, skills, providers, permissions, and privacy/retention settings.
+- Tray/background mode must be visible and user-controlled.
 
 ### CLI
 - Expose core operations without duplicating business logic.
-- Support non-interactive/scripted invocations with explicit output and exit status.
-- Never silently elevate permissions because a command came from a terminal.
+- Support scripted use with stable output and exit status.
+- Never silently elevate permissions because an invocation originated in a terminal.
 
 ## Functional capability areas
 
-1. Conversation and context.
-2. Voice activation, speech recognition, and speech synthesis.
-3. Memory and knowledge retrieval.
-4. Skills and tool execution.
-5. Desktop/OS integration (files, applications, processes, settings).
+1. Conversation, context, and language handling.
+2. Audio capture, wake-word activation, STT, and optional TTS.
+3. User-controlled memory and knowledge retrieval.
+4. Versioned skills and tool execution.
+5. Windows integration: files, apps, processes, settings, and system actions.
 6. Optional web search and network-connected tools.
-7. Permissions, approvals, audit events, and cancellation.
-8. Controlled learning and model evaluation.
+7. Permission checks, approvals, audit events, and cancellation.
+8. Controlled data curation, model evaluation, and rollback.
+
+## MVP principles
+
+- Begin with text interaction and PTT before enabling continuous wake-word monitoring by default.
+- Prioritize safe, read-only capabilities before side-effecting OS actions.
+- Require explicit confirmation for reboot/shutdown and destructive or security-sensitive operations.
+- Keep useful degraded modes when model, network, STT, or TTS providers are unavailable.
+- Do not make cloud services mandatory for core local interactions.
 
 ## Reliability and accessibility
 
-- Every asynchronous action has a visible state: queued, running, awaiting approval, succeeded, failed, or cancelled.
-- Errors must be recoverable and must not silently repeat side-effecting operations.
-- Keyboard navigation and CLI alternatives should exist for key GUI actions.
-- Voice interaction must not be the only way to control privacy or permissions.
+- Every asynchronous operation has a visible state: queued, running, awaiting approval, succeeded, failed, or cancelled.
+- Side-effecting operations must not be silently retried.
+- Key GUI workflows have keyboard-accessible alternatives; CLI remains available when audio is unavailable.
+- Privacy and permission controls are never voice-only.
+- Errors explain what failed, whether anything changed, and the safe next action.
 
 ## Open product questions
 
 - Which GUI workflows are essential for the first usable release?
-- Should voice replies be enabled by default, configurable per conversation, or disabled until a TTS provider is selected?
-- What should the default retention period be for raw audio, transcripts, tool logs, and memory?
-- Which Windows actions belong in the first release, and which should remain out of scope?
-- What offline behavior and degraded modes are required when model/audio providers are unavailable?
+- Which Windows actions are included in MVP, and which are excluded?
+- What are default retention periods for audio, transcripts, tool logs, and durable memory?
+- What offline/degraded behavior is required for each provider failure?
+- What accessibility, localization, and notification requirements apply?
