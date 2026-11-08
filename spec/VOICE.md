@@ -50,7 +50,7 @@ Capture, wake-word detection, STT, and TTS are independent interfaces. STT does 
 
 ## 5. Privacy and reliability requirements
 
-- Initial default: PTT-only; wake-word monitoring is explicit opt-in.
+- Recommended first-run default (proposed, not final): PTT-only; wake-word monitoring is opt-in. The onboarding flow and default shortcut still require discussion.
 - Disabling wake-word monitoring does not disable PTT or text interaction.
 - Raw audio is not persisted by default. Diagnostics/retention require explicit opt-in, scope, and deletion controls.
 - No online audio transmission unless the user explicitly configures/enables the provider after disclosure.
