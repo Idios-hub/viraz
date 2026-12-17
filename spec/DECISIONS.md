@@ -1,6 +1,6 @@
 # Viraz Architecture Decision Log
 
-> **Status matters:** accepted direction is not proof of implementation. Validated requires reproducible evidence on the supported Windows environment.
+> **Status matters:** accepted direction is not proof of implementation. Validated requires reproducible evidence on the each supported operating system.
 
 ## Accepted architecture and product direction
 
@@ -12,7 +12,7 @@
 | D-004 | Wake-word monitoring is optional and configurable. | Phrases/aliases are user-controlled, not authentication. |
 | D-005 | PTT works independently of wake-word mode. | PTT-only mode captures nothing before explicit activation. |
 | D-006 | Raw audio is not retained or remotely transmitted by default. | Privacy baseline. |
-| D-007 | Rust is the primary implementation language for the Viraz Host. | Owns product lifecycle, interfaces, deterministic services, policy, broker and Windows integration. |
+| D-007 | Rust is the primary implementation language for the Viraz Host. | Owns product lifecycle, interfaces, deterministic services, policy, broker and shared platform contracts. |
 | D-008 | Viraz uses the real upstream Nodecode Core as its agent runtime. | Do not copy, fork or reimplement the Nodecode agent loop. |
 | D-009 | Nodecode remains an independently managed runtime process. | Rust supervises and communicates with it through a defined boundary. |
 | D-010 | A long-lived Nodecode RPC connection is the initial integration direction. | Avoid per-prompt process spawn; validate supported API/version behavior in Issue #21. |
@@ -20,22 +20,26 @@
 | D-012 | Viraz uses a hybrid AI strategy. | LLMs reason and produce language; deterministic Rust code validates, authorizes, schedules and executes. |
 | D-013 | Logical agent independence is the initial model. | Separate roles/context/sessions first; separate processes only with measured need. |
 | D-014 | All host operations go through Rust policy and a narrow broker. | Nodecode and model output never grant authority. |
-| D-015 | Host automation remains disabled until external Windows isolation is verified. | Nodecode has no built-in sandbox; process separation alone is insufficient. |
+| D-015 | Host automation remains disabled until external OS-specific isolation is verified. | Nodecode has no built-in sandbox; process separation alone is insufficient. |
 | D-016 | No model, transcript, wake phrase, Cell or Skill can approve its own action. | Approval and enforcement remain outside generated/reasoning code. |
 | D-017 | Memory, Skills/Cells, datasets and model weights have separate lifecycles. | Prevent silent learning and self-promotion. |
+
+## Cross-platform target
+
+Windows, Linux, and macOS are equal first-class product targets. Shared Rust services and contracts must not encode one OS as the default. Platform-specific behavior is implemented behind adapters. Nodecode runtime availability and isolation are separately validated on each OS; no platform is declared supported merely because the Rust host compiles there.
 
 ## Validation required before implementation commitments
 
 | ID | Direction | Required evidence | Tracking |
 |---|---|---|---|
 | V-001 | Rust-to-Nodecode RPC bridge | Real Rust POC, one long-lived session, streaming, cancel, restart, protocol compatibility | #21 |
-| V-002 | Windows Nodecode isolation | OS-enforced boundary, prohibited direct access denied, broker-only capability route | #4, #22 |
+| V-002 | Nodecode isolation on each OS | OS-enforced boundary, prohibited direct access denied, broker-only capability route | #4, #22 |
 | V-003 | Nodecode installation/distribution | Windows prerequisites, provenance, version pinning, licensing and rollback | #13, #21 |
 | V-004 | Local model strategy | Persian/English tool-use benchmark and measured RAM/VRAM/latency | #5, #12 |
-| V-005 | Persistent storage | Windows comparison, migration, encryption and recovery tests | #11, #20 |
+| V-005 | Persistent storage | cross-platform comparison, migration, encryption and recovery tests | #11, #20 |
 | V-006 | GUI toolkit | Accessibility, resource use, packaging and integration proof | #6, #17 |
 | V-007 | Voice providers | PTT/STT/TTS/wake compatibility and measured quality | #1, #2, #3 |
-| V-008 | Windows sandbox mechanism | Threat model, practical communication path and fail-closed tests | #4, #22 |
+| V-008 | OS-specific sandbox mechanisms | Threat model, practical communication path and fail-closed tests | #4, #22 |
 
 ## Proposed defaults
 

@@ -1,5 +1,7 @@
 # Viraz Implementation Plan
 
+> Platform target: Windows, Linux, and macOS. All phases must account for the three targets; platform-specific support is gated by independent evidence.
+
 > This is the intended build sequence and repository layout. It is not a claim that the source tree already exists. The first milestone is an integration/security proof, not a broad assistant implementation.
 
 ## 1. Architecture we are building
@@ -11,7 +13,7 @@ The Rust host owns the product:
 - Application startup, shutdown, configuration, local profile and lifecycle.
 - Shared application API, sessions, task state and event delivery.
 - CLI, desktop and voice interface adapters.
-- Windows-specific devices, files, process inspection and approved OS adapters.
+- OS-specific devices, files, process inspection and approved OS adapters.
 - Deterministic policy, approvals, tool registry, broker and audit.
 - Storage, user-approved memory, knowledge metadata and migrations.
 - Resource budgets, concurrency, cancellation and provider lifecycle.
@@ -55,7 +57,7 @@ viraz/
 │   ├── viraz-policy/              # Policy decisions, approvals, action fingerprints
 │   ├── viraz-broker/              # Typed, bounded host-capability interface
 │   ├── viraz-data/                # Persistence, migrations, memory, indexes
-│   ├── viraz-windows/              # Windows adapters, process and isolation checks
+│   ├── viraz-platform/             # Shared OS contracts and platform adapter dispatch
 │   ├── viraz-cli/                 # CLI interface
 │   ├── viraz-desktop/             # Desktop interface; framework selected after prototype
 │   └── viraz-voice/               # Capture lifecycle, PTT, wake, STT/TTS adapters
@@ -126,7 +128,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 - Verify that only explicit, bounded broker requests can reach approved capabilities.
 - Test failure and degraded-isolation behavior.
 
-**Exit:** a real OS-enforced boundary is demonstrated on Windows. If this cannot be proven, keep Nodecode limited to a no-host-authority environment and defer automation.
+**Exit:** a real OS-enforced boundary is demonstrated on each target OS. If this cannot be proven, keep Nodecode limited to a no-host-authority environment and defer automation.
 
 **Tracking:** Issues #4 and #22.
 
@@ -161,7 +163,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 ### Step 5 — Data foundation and user-controlled memory
 
 **Work:**
-- Choose storage only after a Windows comparison.
+- Choose storage only after a cross-platform comparison.
 - Implement versioned settings and operational state.
 - Separate conversations, ephemeral context, durable memory, document metadata and audit.
 - Add user review/correction/export/deletion paths.
@@ -185,11 +187,11 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 
 **Tracking:** Issues #5, #12, #18, #21.
 
-### Step 7 — Windows read-only capability set
+### Step 7 — Cross-platform read-only capability set
 
 **Work:** system information, selected process inspection, approved application discovery/launch, and strictly scoped file listing/search/read where permitted. Every tool has a schema, permission, output bound, timeout and test suite.
 
-**Exit:** the first useful read-only tasks pass functional, denial-path, resource and audit tests on Windows.
+**Exit:** the first useful read-only tasks pass functional, denial-path, resource and audit tests on each target OS.
 
 **Tracking:** Issues #4, #9, #10, #12.
 
@@ -234,7 +236,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 
 ### Step 12 — Packaging and release hardening
 
-**Work:** Windows installer/provisioning, Nodecode runtime distribution, integrity/version checks, update/rollback, startup preferences, crash recovery, offline behavior, uninstall and migration.
+**Work:** per-OS installers/provisioning, Nodecode runtime distribution, integrity/version checks, update/rollback, startup preferences, crash recovery, offline behavior, uninstall and migration.
 
 **Exit:** clean install, upgrade, failed upgrade, rollback and uninstall are repeatable; user data is preserved or removed only according to documented choices.
 
@@ -274,3 +276,9 @@ Viraz is ready for its first stable release only when:
 ## 6. Immediate next action
 
 Start with the paired feasibility work in Issues #21 and #22. Do not begin broad application implementation until the team knows how Rust will supervise the real Nodecode runtime and whether Windows can enforce the required authority boundary.
+
+## Cross-platform delivery rule
+
+Do not implement Windows first and retrofit Linux/macOS later. Define the shared platform contract before adding OS-specific capabilities. For every capability, record availability, permission behavior, failure semantics and tests for all three targets. A feature may be unavailable on one OS, but must not silently fall back to a weaker permission model.
+
+The Nodecode feasibility spike must test runtime installation, launch, RPC framing, cancellation, process supervision, Cells and resource use on each OS. Isolation proof is separate per OS. Packaging and CI must include Windows, Linux and macOS; a green build on one runner does not establish support on the others.

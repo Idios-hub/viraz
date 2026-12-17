@@ -1,10 +1,12 @@
 # Viraz Architecture
 
+> Platform target: Windows, Linux, and macOS. Shared product behavior belongs in Rust; operating-system behavior belongs behind platform adapters. Support is not validated until each platform passes its own integration and security tests.
+
 > **Selected direction:** Rust application host + real upstream Nodecode Core as an independently managed agent runtime. This is an architectural decision, not a claim that the integration or security boundary has already been validated.
 
 ## 1. System shape
 
-Viraz is one Windows-first personal assistant presented through voice, desktop and CLI. All interfaces connect to shared Rust application services.
+Viraz is one cross-platform personal assistant presented through voice, desktop and CLI. All interfaces connect to shared Rust application services.
 
 ### Responsibility split
 
@@ -58,7 +60,7 @@ CLI Adapter ────┘                    │
                                      ├──> Rust Policy / Approval
                                      │           │
                                      │           v
-                                     │      Rust Host Broker ──> bounded Windows/provider executors
+                                     │      Rust Host Broker ──> bounded OS/provider executors
                                      │
                                      ├──> Data / Memory / Audit
                                      │
@@ -133,9 +135,9 @@ Rust owns Viraz product data: settings, conversations/retention policy, durable 
 
 Nodecode owns its native runtime state/session artifacts as required by upstream. Viraz must document how these are referenced, retained, backed up and migrated without assuming they are the same as Viraz memory. Do not duplicate private context unnecessarily between systems.
 
-## 9. Windows-first requirements
+## 9. cross-platform requirements
 
-Validate on the supported Windows environment:
+Validate on the supported each supported operating system:
 - Nodecode and SBCL installation, launch and process supervision.
 - Required Git for Windows/runtime prerequisites for the selected Nodecode version.
 - Isolation, user/account ACLs, child-process restrictions, network restrictions and broker IPC.
@@ -143,7 +145,7 @@ Validate on the supported Windows environment:
 - Resource ceilings for Nodecode, models, voice and concurrent sessions.
 - Installer, runtime provisioning, update, rollback and clean uninstall.
 
-A Windows isolation method is not selected until its actual boundary and usability with broker communication have been demonstrated.
+An isolation method is not selected until its actual boundary and usability with broker communication have been demonstrated on that operating system. Do not claim equivalent controls across platforms without evidence.
 
 ## 10. Explicit non-goals
 
@@ -154,3 +156,13 @@ A Windows isolation method is not selected until its actual boundary and usabili
 - Starting one heavy Nodecode process for every logical agent without evidence.
 - Enabling host automation before external isolation is verified.
 - Selecting unbenchmarked models or providers as mandatory dependencies.
+
+## Platform adapter model
+
+The Rust host is shared across all target operating systems. Platform-dependent behavior is exposed through stable Rust traits/contracts and implemented by isolated adapters: Windows, Linux, and macOS. These are target boundaries, not files that already exist. Start with a shared viraz-platform abstraction and add per-OS implementations as each capability is designed and tested. Do not create empty platform crates prematurely.
+
+Nodecode/SBCL availability, packaging, RPC behavior, and Cell compatibility must be verified separately on all three operating systems. Windows support does not imply Linux or macOS support.
+
+## Security parity and release gates
+
+Isolation is OS-specific, not a single cross-platform checkbox. Evaluate and test Windows, Linux, and macOS independently. Candidate mechanisms may include restricted tokens/AppContainer or dedicated accounts on Windows, namespaces/seccomp/cgroups and dedicated users on Linux, and sandbox profiles/seatbelt or app entitlements on macOS. These are candidates only; none is approved by name alone. A platform is not marked supported for host automation until direct filesystem, process, network, child-process, credential and broker-bypass denial tests pass on that platform. If a platform cannot provide the required boundary, keep host automation disabled there.

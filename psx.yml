@@ -1,0 +1,39 @@
+version: 1
+
+project:
+  type: rust
+  kind: app
+
+rules:
+  readme: error
+  license: warning
+  gitignore: warning
+  gitattributes: info
+  changelog: info
+  contributing: info
+  security: info
+  code_owners: info
+  editorconfig: info
+  pull_request_template: info
+  issue_templates: info
+  docs_folder: info
+  architecture: info
+  adr: info
+  tests_folder: warning
+  ci_config: info
+  workflow_ci: info
+  dependency_updates: info
+  workflow_secret_scan: warning
+
+fix:
+  interactive: true
+  backup: false
+
+ignore:
+  - .git/
+  - target/
+  - dist/
+  - build/
+  - models/
+  - datasets/
+  - recordings/

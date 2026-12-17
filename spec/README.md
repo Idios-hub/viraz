@@ -75,3 +75,8 @@ A GitHub Issue being open or closed does not itself establish that a requirement
 ## 6. Change control
 
 A focused clarification updates its owning document and requirement traceability. A consequential architectural choice receives a decision record with alternatives, rationale, risks, consequences, and validation evidence. Keep one canonical Issue per unit of work; use related-issue links instead of duplicated work items.
+
+## Platform and development specifications
+
+- [Platform support matrix](PLATFORMS.md)
+- [Development workflow](DEVELOPMENT.md)
