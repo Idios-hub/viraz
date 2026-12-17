@@ -31,3 +31,33 @@ Use the real upstream Nodecode Core via its documented RPC boundary. Pin the tes
 ## Change discipline
 
 Record exact OS, toolchain versions, commands, and outcomes. Separate not run, failed, passed, and not applicable. Never describe an unexecuted check as verified.
+
+
+## Repository tooling
+
+### PSX
+
+The repository includes a project-structure configuration in psx.yml. Run:
+
+- psx check — inspect repository structure without changing files.
+- psx explain RULE — inspect a rule and its expected paths.
+- psx fix --dry-run — preview missing-file scaffolding only.
+
+Review the preview before running psx fix. Do not use --force against existing project documentation. The configuration is intentionally permissive about tests while Viraz remains specification-first.
+
+### GIX
+
+GIX is initialized in this repository. The flow uses main as the stable branch and develop as the integration branch. Topic branches are created from develop, except hotfix branches, which start from main.
+
+Useful commands:
+
+- gix doctor — diagnose repository and flow configuration; read-only.
+- gix status — inspect the current branch and working tree.
+- gix list --tree — inspect the configured branch tree.
+- gix feature start NAME — start a feature branch.
+- gix feature finish NAME — merge a completed feature into develop.
+- gix bugfix start NAME / finish NAME — manage bug fixes.
+- gix release start VERSION / finish VERSION --tag VERSION — prepare and finish a release.
+- gix hotfix start NAME / finish NAME --tag VERSION — handle urgent production fixes.
+
+Keep ordinary source commits as Git commits. GIX manages the branch flow; it does not replace Git.
