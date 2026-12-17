@@ -56,7 +56,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 
 - Which Windows OS isolation approach is usable and strong enough for Nodecode and Cells?
 - Does Nodecode provide a stable SDK/library in addition to RPC, and what is its compatibility policy?
-- How will Nodecode/SBCL be installed, provisioned and updated on Windows?
+- How will Nodecode/SBCL be installed, provisioned and updated on Windows, Linux, and macOS?
 - Which GUI toolkit and desktop process model?
 - Which storage and search/index technologies?
 - Which microphone capture, PTT shortcut, wake-word, STT and TTS providers?
