@@ -15,7 +15,7 @@
 ## Phase 1 — Nodecode integration feasibility
 
 - Pin a candidate Nodecode version.
-- Verify Windows prerequisites and supported launch modes.
+- Verify runtime prerequisites on each target OS and supported launch modes.
 - Prototype a Rust supervisor for one long-lived RPC connection.
 - Validate streaming frames, sessions, cancellation, interruption, state reads, shutdown and crash recovery.
 - Ask upstream maintainers about stable API/SDK and Cell compatibility.
@@ -23,16 +23,16 @@
 
 **Exit:** a Rust POC communicates with real Nodecode for multiple turns and documents compatibility/limitations. No host automation is enabled.
 
-**Tracking:** #21, with #13 for Windows lifecycle.
+**Tracking:** #21, with #13 for per-OS runtime lifecycle.
 
-## Phase 2 — Windows security feasibility
+## Phase 2 — per-platform OS security feasibility
 
 - Threat-model Nodecode eval, Cells, child processes, files, credentials and network.
-- Evaluate external Windows isolation approaches and broker communication.
+- Evaluate external OS-specific isolation approaches and broker communication.
 - Prove prohibited direct access is blocked.
 - Verify fail-closed behavior on isolation/broker failure.
 
-**Exit:** OS-enforced isolation passes real Windows denial-path tests. Otherwise host automation remains deferred.
+**Exit:** OS-enforced isolation passes real denial-path tests independently on every target OS. Otherwise host automation remains deferred.
 
 **Tracking:** #4, #22.
 
@@ -60,7 +60,7 @@
 
 ## Phase 5 — Data and memory foundation
 
-- Choose storage after Windows comparison.
+- Choose storage after equivalent Windows, Linux, and macOS comparisons.
 - Implement settings, task state, category-separated history and user-approved memory.
 - Add retention, inspect/correct/delete/export and migrations.
 - Add backup, restore preview, integrity and recovery.
@@ -126,7 +126,7 @@
 ## Phase 11 — Wake-word and broader automation
 
 - Add optional local wake-word and false-trigger protection.
-- Add reviewed side-effecting Windows operations with exact approvals.
+- Add reviewed side-effecting host operating-system operations with exact approvals.
 - Expand capability catalog only after risk-specific tests.
 
 **Exit:** PTT remains independent; high-impact actions require approval; direct access is blocked; duplicate operations are prevented.
@@ -136,7 +136,7 @@
 ## Phase 12 — Packaging and release
 
 - Define Nodecode/SBCL provisioning and version pinning.
-- Build Windows installer, update, rollback, crash recovery and uninstall.
+- Build per-OS installer, update, rollback, crash recovery and uninstall.
 - Validate clean/offline install, upgrade, failed upgrade and data migration.
 - Publish supported hardware/provider compatibility.
 
@@ -167,19 +167,19 @@
 
 | Issue | Area |
 |---|---|
-| #1 | Windows audio capture, PTT and wake-word |
+| #1 | cross-platform audio capture, PTT and wake-word |
 | #2 | Persian/English STT evaluation |
 | #3 | TTS interface and evaluation |
-| #4 | Windows security and sandbox validation |
+| #4 | per-platform OS security and sandbox validation |
 | #5 | Hybrid local model/resource benchmarks |
 | #6 | Desktop GUI |
 | #7 | Memory/privacy lifecycle |
 | #8 | Viraz Skills and Nodecode Cell lifecycle |
-| #9 | Windows capability and MVP boundary |
+| #9 | cross-platform capability and MVP boundary |
 | #10 | Rust application contracts and orchestration |
 | #11 | Storage and knowledge index |
 | #12 | Tests, evaluation and observability |
-| #13 | Windows packaging and runtime lifecycle |
+| #13 | per-OS packaging and runtime lifecycle |
 | #15 | Web retrieval and untrusted content |
 | #16 | Reminders and scheduling |
 | #17 | Persian/English UX and accessibility |

@@ -48,9 +48,9 @@ Against each supported pinned Nodecode version:
 - Memory inspect/correct/export/delete.
 - Skill/Cell update, disable, revoke and rollback.
 
-## 3. Windows isolation tests — release blocker for automation
+## 3. OS isolation tests — release blocker for automation
 
-Run against the actual OS boundary on supported Windows systems:
+Run against the actual OS boundary on each supported target OS:
 - Nodecode cannot directly read prohibited user directories or credentials.
 - Nodecode cannot launch prohibited executables or unrestricted child processes.
 - Nodecode cannot access unapproved network destinations.
@@ -61,7 +61,7 @@ Run against the actual OS boundary on supported Windows systems:
 - A broker or supervisor crash does not trigger an unrestricted fallback.
 - A compromised Nodecode/Cell cannot modify Rust policy or audit state.
 
-A successful unit test or prompt instruction is not proof of Windows isolation.
+A successful unit test or prompt instruction is not proof of OS-specific isolation.
 
 ## 4. Voice evaluation
 
@@ -123,7 +123,7 @@ Every report records OS build, hardware, runtime and dependency versions, Nodeco
 ## 10. Open questions
 
 - Which test framework and CI matrix?
-- Which Windows versions are supported?
+- Which supported versions for each target OS are supported?
 - Which tests require a physical host or VM?
 - What are the numeric latency/resource/speech acceptance thresholds?
 - How will consented speech samples be stored?

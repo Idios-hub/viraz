@@ -37,17 +37,17 @@ Record exact OS, toolchain versions, commands, and outcomes. Separate not run, f
 
 ### PSX
 
-The repository includes a project-structure configuration in psx.yml. Run:
+The repository includes a project-structure configuration in psx.yml. GitHub Actions runs the official PSX release on Windows, Linux, and macOS. This job validates repository structure only; it is not evidence that the Rust host, Nodecode runtime, or platform security boundaries work. Run locally when PSX is installed:
 
 - psx check — inspect repository structure without changing files.
 - psx explain RULE — inspect a rule and its expected paths.
 - psx fix --dry-run — preview missing-file scaffolding only.
 
-Review the preview before running psx fix. Do not use --force against existing project documentation. The configuration is intentionally permissive about tests while Viraz remains specification-first.
+Review the preview before running psx fix. Do not use --force against existing project documentation. The configuration is intentionally permissive about tests while Viraz remains specification-first. Do not run psx init --force over the maintained configuration or apply broad psx fix output without reviewing it.
 
 ### GIX
 
-GIX is initialized in this repository. The flow uses main as the stable branch and develop as the integration branch. Topic branches are created from develop, except hotfix branches, which start from main.
+GIX is already initialized in this repository: .gix/config defines main as the stable branch and develop as the integration branch, and both branches exist. Do not rerun gix flow init just to refresh this configuration; review the existing file instead. Topic branches are created from develop, except hotfix branches, which start from main.
 
 Useful commands:
 
