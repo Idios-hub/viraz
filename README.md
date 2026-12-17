@@ -1,71 +1,133 @@
 # Viraz
 
-**Viraz is a personal, Windows-first AI assistant for understanding, organizing, and safely operating its owner's digital environment.**
+**Viraz is a personal, Windows-first assistant with voice, desktop, and CLI interfaces, built around a Rust host and the real upstream Nodecode Core runtime.**
 
-It combines a Jarvis-like voice assistant, a desktop application, and a command-line interface. These are three ways to use one assistant—not separate products with duplicated logic.
+Viraz is one assistant, not three separate applications. Its interfaces share one task model, data layer, authorization policy, and execution path. The language model reasons and proposes; deterministic Viraz services decide what may run.
 
-> **Project status:** product definition and architecture specification. The repository is specification-first; no implementation baseline or technology stack is frozen yet.
+> **Project status — architecture/specification baseline.** The repository is still specification-first. The architecture direction is selected, but no production implementation, Windows isolation boundary, provider, GUI toolkit, database, or installer has been validated yet.
 
-## What Viraz is
+## Architecture at a glance
 
-Viraz is intended to be a persistent personal assistant with:
+| Layer | Responsibility |
+|---|---|
+| **Viraz Host — Rust** | Application lifecycle, CLI/Desktop/voice interfaces, Windows integration, deterministic services, approvals, policy, audit, data ownership, resource limits, and host-operation broker. |
+| **Nodecode Core — upstream project** | The actual agent runtime: agent turn loop, sessions, model-facing reasoning and Nodecode-native runtime behavior. Viraz integrates with it; it does not copy or reimplement it. |
+| **Nodecode RPC bridge — Rust** | Supervises a long-lived Nodecode RPC connection and translates its commands/events into versioned Viraz contracts. |
+| **Nodecode Cells — Common Lisp** | Small Viraz-owned extensions for Nodecode-native hooks/commands only. Cells are not a sandbox and do not receive privileged Windows execution. |
+| **Security boundary** | Windows-enforced isolation around Nodecode and any untrusted executable extension, plus a narrow Rust broker. This boundary must be demonstrated before host automation is enabled. |
 
-- **Natural conversation:** Persian and English are first-class languages, including mixed-language input.
-- **Voice interaction:** optional wake-word activation (for example, “Hey Viraz”, “Hello Viraz”, or “Viraz”) and push-to-talk from a configurable keyboard shortcut or desktop microphone button.
-- **A desktop home:** a graphical control center for conversation, activity, approvals, memory, skills, providers, and privacy.
-- **A CLI:** an efficient interface for interactive use, scripts, diagnostics, and administration.
-- **Useful capabilities:** local files and applications, Windows system information/actions, web search, weather, reminders, and user-approved extensions.
-- **Personal context:** inspectable memory and searchable knowledge, separate from transient conversation context.
-- **Controlled extensibility:** versioned skills with declared permissions, validation, sandbox execution, enable/disable controls, and rollback.
-- **Controlled improvement:** experience review, dataset curation, model evaluation, and optional training—never silent self-modification of the security boundary.
+### Why Nodecode is a separate runtime
+
+Viraz intends to use the real upstream Nodecode Core, not a copied implementation or a home-grown replacement. The current integration direction is a managed, long-lived Nodecode RPC process. A supported native Rust SDK or embeddable library has not been established; Issue #21 validates the supported integration surface and Windows lifecycle.
+
+Nodecode Cells execute inside the Nodecode process with that process's authority. Nodecode documents that it does not provide a built-in sandbox. A Rust policy check alone cannot protect the host if Nodecode can independently access host resources. Issue #22 and Issue #4 therefore block privileged host automation until an external Windows isolation boundary has passed denial-path tests.
+
+- Upstream project: https://github.com/nodecode-ai/nodecode
+- Nodecode documentation: https://nodecode.ai/docs
 
 ## Product principles
 
-1. **One assistant, three peer interfaces.** Voice, desktop, and CLI share the same application services and authorization policy.
-2. **Local-first, not local-only.** Prefer local processing where practical. Network-connected providers are optional, visible, and explicitly configured.
-3. **The model does not grant authority.** Models propose; deterministic validation and policy code decide whether an action may run.
-4. **Privacy is a product feature.** Continuous wake-word monitoring is optional. Turning it off leaves PTT and text input available. In PTT-only mode, microphone capture begins only after explicit activation.
-5. **Sandbox autonomy, host approval.** Viraz may have broader but bounded autonomy inside a constrained sandbox. Every operation outside it requires explicit approval.
-6. **No invisible side effects.** The user can see when Viraz is listening, processing, waiting for approval, executing, or finished.
-7. **Learn carefully.** Memory, skills, curated experience, and model weights have separate lifecycles.
+1. **One assistant, three interfaces.** Voice, desktop, and CLI call shared Rust services and cannot create separate permission paths.
+2. **Real Nodecode, not a fork.** Nodecode owns the agent runtime; Viraz owns the Windows application and its security policy.
+3. **Hybrid intelligence.** Use language models where language or reasoning is needed. Use deterministic code for validation, authorization, scheduling, file/process operations, state transitions, and auditing.
+4. **Local-first, not local-only.** Prefer local providers when their quality and resource costs are acceptable. Remote providers are explicit and data-flow aware.
+5. **The model has no authority.** A proposal is not permission. Only the Rust policy/broker path can authorize host operations.
+6. **Fail closed.** If isolation, approval, or broker validation is unavailable, the operation is denied.
+7. **Privacy by default.** Wake-word monitoring is optional; PTT remains independent; raw audio is not retained or transmitted by default.
+8. **Observable and reversible.** Users can inspect task state, approvals, memory, providers, skills, and audit history; risky changes have recovery paths.
 
-## Important safety boundary
+## Planned repository structure
 
-Saying “Viraz, reboot the computer” is a request, not proof of authorization. A recognized name, wake phrase, push-to-talk activation, transcript, model response, or generated skill is never by itself permission to perform a high-impact operation. Reboot, shutdown, destructive file changes, credential access, software installation, and all out-of-sandbox operations require explicit approval under [spec/SECURITY.md](spec/SECURITY.md).
+This is the **target structure**, not a claim that these directories already exist. Create directories only when their phase begins; keep the first Rust workspace small.
 
-## Start with the specifications
+~~~text
+viraz/
+├── README.md
+├── LICENSE
+├── spec/
+│   ├── README.md
+│   ├── VISION.md
+│   ├── PRODUCT.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── ARCHITECTURE.md
+│   ├── COMPONENTS.md
+│   ├── SECURITY.md
+│   ├── INTEGRATIONS.md
+│   ├── MODELS.md
+│   ├── VOICE.md
+│   ├── UX.md
+│   ├── DATA.md
+│   ├── MEMORY.md
+│   ├── SKILLS.md
+│   ├── TESTING.md
+│   ├── REQUIREMENTS.md
+│   ├── DECISIONS.md
+│   ├── ROADMAP.md
+│   └── GLOSSARY.md
+├── crates/                       # Rust workspace, introduced incrementally
+│   ├── viraz-app/                # Application services and task lifecycle
+│   ├── viraz-nodecode/            # Nodecode process supervisor and RPC adapter
+│   ├── viraz-policy/              # Deterministic authorization and approvals
+│   ├── viraz-broker/              # Narrow, typed host-capability broker
+│   ├── viraz-data/                # Persistence, migrations, memory, indexes
+│   ├── viraz-windows/             # Windows-specific adapters and isolation checks
+│   ├── viraz-cli/                 # Terminal interface
+│   ├── viraz-desktop/             # Desktop interface (toolkit TBD)
+│   └── viraz-voice/               # Capture, PTT, wake, STT/TTS orchestration
+├── cells/                        # Viraz-owned Nodecode Cells (Common Lisp/ASDF)
+│   └── viraz/
+├── skills/                       # Reviewed Viraz workflow packages/manifests
+├── tests/
+│   ├── contract/
+│   ├── integration/
+│   ├── security/
+│   ├── e2e/
+│   └── fixtures/
+├── benchmarks/                   # Model, speech, startup, memory and latency data
+├── tools/                        # Developer scripts and local validation
+└── packaging/                    # Windows installer/update assets
+~~~
 
-Suggested reading order:
+Nodecode itself is an upstream dependency/runtime, not a source subtree to copy into this repository. The exact distribution model—bundled, separately installed, or provisioned by Viraz—remains open until the Windows integration and licensing checks are complete. The initial Rust workspace may start with fewer crates and split only when boundaries are exercised by tests.
 
-1. [Product vision](spec/VISION.md) — why Viraz exists and what it is meant to become.
-2. [Product requirements](spec/PRODUCT.md) — user-visible behavior, scenarios, and MVP boundaries.
-3. [Logical architecture](spec/ARCHITECTURE.md) — system shape and trust boundaries.
-4. [Component contracts](spec/COMPONENTS.md) — responsibilities and interaction rules.
-5. [Voice and audio](spec/VOICE.md) — wake-word, PTT, audio lifecycle, and privacy.
-6. [Security and sandbox](spec/SECURITY.md) — permissions, approvals, and threat model.
-7. [Memory](spec/MEMORY.md) and [data/storage](spec/DATA.md).
-8. [Models](spec/MODELS.md) and [skills](spec/SKILLS.md).
-9. [Desktop, CLI, and voice UX](spec/UX.md).
-10. [Integrations](spec/INTEGRATIONS.md) and [testing](spec/TESTING.md).
-11. [Requirements](spec/REQUIREMENTS.md), [decisions](spec/DECISIONS.md), [roadmap](spec/ROADMAP.md), and [glossary](spec/GLOSSARY.md).
+## First implementation slice
 
-The full document map is in [spec/README.md](spec/README.md).
+The first useful proof is deliberately small:
 
-## Current feasibility target
+1. A Rust CLI accepts a text request.
+2. Rust starts or attaches to one real Nodecode RPC process.
+3. Nodecode handles the agent turn and streams events back.
+4. A typed tool proposal reaches the Rust policy layer.
+5. The policy layer denies by default or authorizes a harmless, read-only demonstration capability.
+6. The result is returned to Nodecode and shown by the CLI.
 
-The initial development environment is Windows 10 with a reported NVIDIA Quadro P1000 (4 GB VRAM) and 32 GB system RAM. This is a benchmark target, not a promise that every model, speech engine, or sandbox will run on it. Provider and framework choices must be validated on the actual machine.
+This slice does **not** grant Nodecode arbitrary shell, filesystem, credential, network, or administrator access. The security boundary must be validated before any privileged or side-effecting Windows capability is exposed.
 
-## What is intentionally not decided
+## Build plan
 
-No GUI toolkit, programming language, audio capture API, wake-word engine, STT/TTS provider, LLM, database, sandbox implementation, package format, or cloud provider is selected yet. A proposal becomes an implementation decision only after alternatives, evidence, trade-offs, and consequences are recorded in [spec/DECISIONS.md](spec/DECISIONS.md).
+The staged plan and exit criteria are in [spec/ROADMAP.md](spec/ROADMAP.md). The detailed implementation order and target tree are in [spec/IMPLEMENTATION_PLAN.md](spec/IMPLEMENTATION_PLAN.md).
 
-## Repository status
+Recommended first work:
+- [Issue #21 — Prove Rust-to-Nodecode Core integration](https://github.com/m-mdy-m/viraz/issues/21)
+- [Issue #22 — Establish Nodecode isolation boundary](https://github.com/m-mdy-m/viraz/issues/22)
+- [Issue #4 — Windows security and sandbox proof](https://github.com/m-mdy-m/viraz/issues/4)
+- [Issue #10 — Shared contracts and orchestration](https://github.com/m-mdy-m/viraz/issues/10)
 
-- Documentation and architecture discussion are active.
-- Open GitHub Issues represent bounded research, design, and prototype work.
-- An open issue does not mean its feature is implemented.
-- The first implementation milestone should be a safe, text-first vertical slice, followed by PTT, before default-on continuous listening or broad host automation.
+## Specification guide
+
+Start with [the implementation plan](spec/IMPLEMENTATION_PLAN.md), then read:
+- [Vision and product behavior](spec/VISION.md), [Product requirements](spec/PRODUCT.md)
+- [Architecture](spec/ARCHITECTURE.md), [Component contracts](spec/COMPONENTS.md)
+- [Security and isolation](spec/SECURITY.md), [Nodecode and provider integration](spec/INTEGRATIONS.md)
+- [Models](spec/MODELS.md), [Voice](spec/VOICE.md), [UX](spec/UX.md)
+- [Data](spec/DATA.md), [Memory](spec/MEMORY.md), [Skills and Cells](spec/SKILLS.md)
+- [Testing](spec/TESTING.md), [Requirements](spec/REQUIREMENTS.md)
+- [Decisions](spec/DECISIONS.md), [Roadmap](spec/ROADMAP.md), [Glossary](spec/GLOSSARY.md)
+
+## Decisions still open
+
+The architecture direction is set, but implementation choices still require evidence: Nodecode version and distribution, Windows isolation mechanism, GUI toolkit, database/index, audio APIs, wake-word/STT/TTS providers, model choices, credentials store, and installer/update mechanism. An Issue is a work request, not proof that a decision has been validated or implemented.
 
 ## License
 
-This is a private, proprietary project. The repository's [LICENSE](LICENSE) reserves all rights; GitHub access does not grant permission to reuse, distribute, or create derivative works. No open-source license is granted at this time.
+This is a private, proprietary project. See [LICENSE](LICENSE).

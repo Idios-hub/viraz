@@ -1,154 +1,134 @@
-# Viraz Component Model and Contracts
+# Viraz Components and Contracts
 
-> Status: logical component specification. These contracts are conceptual; concrete language types, IPC, protocols, and process boundaries remain open.
+> **Architecture baseline:** Rust owns the product and authority boundary; the upstream Nodecode Core owns agent execution. Concrete Rust types and IPC schemas are finalized during the proof-of-concept, not guessed in advance.
 
-## 1. Why components are separated
+## 1. Dependency direction
 
-Viraz must keep user interaction, language reasoning, authorization, and execution separate. This prevents a model, voice adapter, plugin, or generated skill from becoming a privileged component simply because it is convenient to call.
+Interfaces → Rust application API → task coordinator → (Nodecode RPC bridge, data services, voice/provider adapters, policy and broker).
 
-The preferred dependency direction is:
-
-Interface adapters → application API → orchestrator → gateways/services → policy → narrow executors.
-
-The policy service is a mandatory control point for every side-effecting tool. No interface or model provider receives a direct reference to a host executor.
+Nodecode may return proposed tool/capability requests. It never receives direct references to Windows executors. Every side effect is revalidated by Rust policy and broker.
 
 ## 2. Component catalogue
 
 | Component | Owns | Must not own |
 |---|---|---|
-| Voice adapter | Capture lifecycle, voice status, PTT/wake coordination, playback UX | Authorization, arbitrary command execution |
-| Desktop adapter | Screens, controls, approval presentation, notifications | Duplicate business logic or bypass policy |
-| CLI adapter | Terminal interaction, scripts, diagnostics | Privilege escalation or a second policy engine |
-| Application API | Stable commands, queries, events, task lifecycle | Provider-specific implementation |
-| Conversation orchestrator | Context assembly, model interaction, turn lifecycle, structured proposals | Permission grants or direct host calls |
-| Model gateway | Provider selection, inference, cancellation, capability reporting | Tool execution and security decisions |
-| Memory service | Context retrieval, durable memory operations, provenance | Silent retention or automatic training |
-| Knowledge index | Search over approved local sources | Expanding filesystem access on its own |
-| Policy service | Capability checks, risk rules, approval validation | Natural-language intent generation |
-| Approval service | Exact-scope approval state and expiry | Approving on behalf of the user |
-| Tool gateway | Schema validation, policy routing, executor dispatch, result validation | Accepting arbitrary shell strings |
-| Executor adapters | One bounded action family, OS/provider interaction | Expanding their own capabilities |
-| Skill registry | Manifest, version, provenance, trust, enablement metadata | Granting permissions to a skill |
-| Skill runtime | Isolated execution of enabled skills | Policy mutation or unrestricted host access |
-| Experience pipeline | Redaction, curation, evaluation, candidate packaging | Directly modifying production weights |
-| Observability | Redacted diagnostics, audit and task events | Persisting raw audio or secrets |
+| Voice adapter | Microphone/speaker lifecycle, PTT/wake state, STT/TTS coordination | Host authorization or arbitrary commands |
+| Desktop adapter | Conversation, status, approvals, settings, activity UI | Separate business logic or policy |
+| CLI adapter | Terminal I/O, scripts, diagnostics, administration | Privilege escalation or direct executor access |
+| Rust application API | Versioned commands, queries, events, sessions and task lifecycle | Provider-specific runtime logic |
+| Task coordinator | Request tracking, cancellation, deadlines, idempotency references | Permission grants |
+| Nodecode supervisor | Start/attach, readiness, RPC framing, process health, shutdown/restart | Host capability authorization |
+| Nodecode RPC adapter | Translate Nodecode frames/events/commands to Viraz contracts | Trusting unvalidated output |
+| Nodecode Core | Agent turns, sessions, model-facing runtime behavior | Viraz host policy and Windows privileges |
+| Nodecode Cells | Thin Nodecode-native extensions | Sandbox enforcement or privileged OS execution |
+| Policy service | Deterministic allow/deny/approval decisions | Natural-language reasoning |
+| Approval service | Exact-scope user approval, expiry, replay protection | Approving for the user |
+| Host broker | Authenticated bounded capability dispatch | General-purpose shell or ambient authority |
+| Windows executors | One narrow, typed OS action family each | Expanding their permissions |
+| Data service | Settings, tasks, memory, indexes, migrations and retention | Silent memory promotion |
+| Provider adapters | Explicit local/remote provider I/O | Unbounded access to private data |
+| Viraz Skill registry | Workflow metadata, provenance, validation and lifecycle | Granting authority from a manifest |
+| Observability | Redacted diagnostic and security events | Secrets, raw audio or unrestricted content logs |
 
-## 3. Application API
+## 3. Nodecode process and RPC contract
 
-The application API should expose a narrow, versioned surface. Conceptual operations include:
+The bridge must:
+- Keep one long-lived RPC connection open for normal operation.
+- Keep protocol output separate from logs/diagnostics.
+- Parse complete frames, reject malformed or oversized messages and preserve ordering.
+- Map upstream session/turn IDs to Viraz task and correlation IDs.
+- Support start, steer, cancel, interrupt, state, subscription and completion/failure semantics supported by the pinned Nodecode version.
+- Apply deadlines, backpressure and bounded queue sizes.
+- Detect process exit, protocol incompatibility and stalled streams.
+- Shut down gracefully and apply a bounded restart policy.
+- Never repeat a side effect merely because an RPC response was lost.
 
-- Create or continue a conversation session.
-- Submit a user message with interface and provenance metadata.
-- Start, inspect, cancel, or await a task.
-- Query available tools and their user-visible descriptions.
-- Submit a typed tool proposal for validation.
-- Review, approve, deny, or expire a pending approval.
-- Read and update user settings.
-- Search, inspect, correct, export, or delete user-approved memory.
-- List, inspect, enable, disable, or roll back skills.
-- Inspect provider health and capabilities.
+Do not assume the RPC protocol is a stable public SDK until Issue #21 verifies versioning and compatibility behavior. Keep the adapter behind an internal Rust trait so upstream protocol changes do not leak into the rest of Viraz.
 
-The API should use typed request/response schemas and explicit error categories. It must never expose a general-purpose function equivalent to "execute this arbitrary string on the host".
+## 4. Application API
 
-## 4. Event envelope
+Conceptual operations:
+- Create/resume a conversation and logical agent session.
+- Submit a user turn with source-interface and provenance metadata.
+- Inspect task state and stream events.
+- Cancel or interrupt a task.
+- List registered capabilities and visible descriptions.
+- Submit a typed capability proposal for validation.
+- Inspect, approve or deny a pending exact-scope approval.
+- Read/update settings and provider configuration.
+- Inspect/correct/export/delete durable memory.
+- List/inspect/enable/disable/rollback Viraz Skills.
 
-Every internal event should have enough metadata to correlate actions and diagnose failures without storing unnecessary private content.
+No API should expose an arbitrary host command string.
 
-Conceptual fields:
-- Event ID.
+## 5. Event envelope
+
+Every event should carry, as applicable:
 - Event type and schema version.
-- Occurrence timestamp.
-- Request ID, task ID, session ID, and correlation ID where relevant.
-- Source interface and authenticated local profile.
-- Component that produced the event.
-- Status, bounded payload, and error category.
-- Provenance or source reference when a fact came from memory or an external provider.
+- Event ID, request ID, task ID, correlation ID and logical session ID.
+- Nodecode runtime/session/turn reference when relevant.
+- Timestamp and source interface.
+- Producer component.
+- Status, bounded payload and categorized error.
+- Provenance reference for memory/provider-derived content.
 
-Large content such as audio, full documents, and secrets should not be placed in the event bus. Use short-lived references with explicit access and retention controls where necessary.
+Avoid placing raw audio, full documents, secrets or unrestricted transcript text in generic event payloads. Use bounded references with explicit retention/access policies.
 
-## 5. Tool proposal contract
+## 6. Typed capability proposal
 
-A model or skill may propose a typed operation containing:
-- Tool identifier and schema version.
-- Validated argument object.
-- User request/task reference.
-- Reason or user-facing explanation.
-- Data sources used to build the proposal.
-- Idempotency key or one-shot execution reference where appropriate.
+A proposal contains:
+- Registered capability identifier and schema version.
+- Typed argument object.
+- Request/task/logical-session reference.
+- User-facing purpose and required data sources.
+- Optional idempotency key and deadline.
 
-The gateway then:
-1. Resolves the registered tool and schema.
-2. Rejects unknown fields, invalid types, oversized values, and unsafe paths.
-3. Normalizes the operation into a canonical representation.
-4. Asks the policy service for an allow/deny/approval decision.
-5. Presents an approval request where necessary.
-6. Dispatches one validated execution.
-7. Validates the result and emits an audit event.
+Rust then:
+1. Resolves the capability from the registry.
+2. Validates schema, size, path and value constraints.
+3. Canonicalizes the target and arguments.
+4. Checks caller identity, isolation health and granted scope.
+5. Returns deny, allow or approval-required.
+6. Obtains an exact approval where required.
+7. Revalidates the grant immediately before the side effect.
+8. Dispatches through one bounded broker executor.
+9. Validates the result and records a redacted audit event.
 
-A tool result must distinguish success, failure, timeout, cancellation, and partial completion. A natural-language model response cannot be used as proof that the operation actually succeeded.
+Unknown capabilities, unknown fields, stale grants and malformed values are denied.
 
-## 6. Policy decision contract
+## 7. Policy decision
 
-A policy decision should include:
-- Decision: allow, require approval, or deny.
+A decision includes:
+- Allow, deny or require approval.
 - Reason code and user-readable explanation.
-- Exact action fingerprint or canonical action reference.
-- Grant and sandbox scope used.
-- Approval reference and expiry if required.
-- Policy version that made the decision.
+- Canonical action fingerprint.
+- Capability grant and isolation evidence used.
+- Approval reference and expiry, when applicable.
+- Policy version and request/task identity.
 
-Missing, malformed, stale, or mismatched decisions fail closed. The executor should verify the authorization reference immediately before the side effect, not rely on an old in-memory flag.
+The executor must validate the decision reference immediately before execution. A general "approved" boolean is insufficient.
 
-## 7. Task lifecycle
+## 8. Task lifecycle
 
-Tasks need visible and machine-readable states:
-- Created and queued.
-- Running.
-- Awaiting approval.
-- Cancelling.
-- Succeeded.
-- Failed.
-- Cancelled.
-- Partially completed.
-- Expired.
+States: created, queued, running, awaiting approval, cancelling, succeeded, failed, cancelled, partially completed, expired, and outcome-unknown.
 
-Only valid transitions are permitted. For example, an expired approval cannot transition to execution. A cancelled task cannot be silently retried as a fresh side effect. If a host operation cannot be interrupted after commitment, the UI must disclose that boundary.
+A timeout or disconnected RPC stream does not prove that a side effect did not occur. Operations must define idempotency and reconciliation semantics. A cancelled task cannot silently restart as a new side effect.
 
-## 8. Cancellation and idempotency
+## 9. Process boundaries
 
-- Every long-running task has a cancellation handle.
-- Providers receive cancellation where supported.
-- Tool operations that may change state require idempotency or duplicate detection.
-- Retries are safe only when the operation contract explicitly says they are safe.
-- The orchestrator must not repeat a side effect solely because the model response was lost.
-- A timeout does not always mean that the host action did not happen; uncertain outcomes must be reported honestly and reconciled.
+Rust and Nodecode are separate runtime processes. That separation improves lifecycle and language independence but is **not** sufficient security isolation. Windows-enforced OS restrictions are required to block direct access. Do not confuse process supervision, a Job Object, a working directory, a Cell manifest or a tool policy with a complete sandbox.
 
-## 9. Provider contracts
+## 10. Invariants
 
-LLM, STT, TTS, wake-word, embedding, vector/index, web search, weather, and notification integrations should be replaceable behind interfaces. A provider advertises supported capabilities, health, version, resource needs, data-flow class, and licensing metadata.
-
-Providers cannot read all user memory or files by default. Each request gets the minimum context and data necessary for that operation.
-
-## 10. Process and IPC topology
-
-The first implementation may be in one process or several processes. This is intentionally undecided. Choose process boundaries based on measured reliability, audio lifecycle, crash isolation, packaging, and Windows security constraints.
-
-Regardless of topology:
-- Interfaces cannot call executors directly.
-- Policy and audit controls must be outside generated skill code.
-- IPC must authenticate the local caller and validate every message.
-- A compromised provider process must not inherit broader host permissions than required.
-- Process separation is not automatically a sandbox; the OS boundary must be validated.
-
-## 11. Invariants
-
-1. Every side effect has a request ID and an authorization decision.
-2. Every out-of-sandbox operation has explicit approval.
-3. No voice, model, or skill component can approve its own action.
-4. No interface has a separate permission path.
-5. Every skill has a version and permission declaration.
-6. Data retention is category-specific.
-7. Raw audio is not logged or retained by default.
-8. Every action result reports real execution state, not model belief.
-9. Security failures do not trigger an unrestricted fallback.
-10. Security policy cannot be edited by the agent it governs.
+1. All interfaces share the same application and policy services.
+2. Nodecode output is untrusted with respect to host authority.
+3. Every host side effect passes through Rust policy and broker.
+4. Nodecode/Cells cannot approve their own operations.
+5. Cells are not sandboxed.
+6. Unknown or degraded isolation denies host capabilities.
+7. Approval is exact, scoped, expires and cannot be replayed.
+8. Side effects are not blindly retried.
+9. Every result reports actual executor state.
+10. Logs redact secrets and do not retain raw audio by default.
+11. Logical agent sessions do not imply OS process isolation.
+12. No generated code can weaken policy, isolation or audit.

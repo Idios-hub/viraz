@@ -1,143 +1,78 @@
 # Viraz User Experience Specification
 
-> Status: interaction principles and information architecture proposal. Visual design, GUI toolkit, and exact shortcuts remain open.
+> Visual design and GUI toolkit remain open. The architecture is one Rust application with a Nodecode-backed agent runtime, not three separate assistants.
 
 ## 1. Experience model
 
-Viraz has three peer interfaces:
-- Voice assistant for natural, low-friction interaction.
-- Desktop application as the visual control center.
-- CLI for keyboard-first, scripted, and administrative workflows.
+Voice, desktop and CLI are peer interfaces. Conversation, task state, approvals, settings, memory and permissions are shared. Interfaces do not implement their own policy or call Windows executors directly.
 
-The interfaces must feel like the same assistant. Conversation history, task status, approvals, settings, memory, and permissions must not diverge by interface.
+## 2. Conversation flow
 
-## 2. Voice interaction
+The user submits text or speech. Rust creates a task and sends a bounded turn to Nodecode. The UI distinguishes:
+- User input received.
+- Nodecode is processing the turn.
+- A response is streaming.
+- A capability proposal is being validated.
+- Approval is required.
+- A broker operation is executing.
+- Result completed, failed, cancelled, partial or outcome-unknown.
 
-### Wake-word
-When enabled, show a distinct "monitoring for wake phrase" state. Do not confuse this with active command recording. Provide an immediate disable/mute control. Display the configured phrase/alias and the microphone device.
-
-### Push-to-talk
-PTT must remain available when wake-word monitoring is off. The user should be able to configure a shortcut and activate a microphone button in the desktop app. While pressed, show recording state clearly; after release, show transcription/processing state. Provide cancel/discard.
-
-### Speech response
-TTS is independently disableable. When speaking, show a speaking state and allow interruption. A text answer must remain available even when TTS fails or is disabled.
-
-### Feedback states
-The user must be able to distinguish:
-- Microphone unavailable or permission denied.
-- Microphone muted.
-- Wake-word monitoring active.
-- PTT waiting.
-- Recording active.
-- Transcription in progress.
-- Understanding/planning.
-- Waiting for approval.
-- Tool executing.
-- Speaking.
-- Completed, failed, cancelled, or partially completed.
+Do not show a model statement such as "I deleted the file" as fact unless the Rust executor confirms the result.
 
 ## 3. Desktop information architecture
 
-The first information architecture should include the following areas:
-
-### Home / Conversation
-- Current and recent conversations.
-- Text input and voice controls.
-- Streaming response and source/citation display where applicable.
-- Current task badge/state with cancellation.
-- Clear distinction between answer and proposed action.
+### Conversation
+Messages, streaming output, task state, sources, voice controls and cancellation.
 
 ### Activity
-- Recent tasks and actions.
-- Request source, start/end time, result state, and relevant approval.
-- Filter by tool/category/status.
-- Redacted details; never display secrets.
+Recent tasks, source interface, session/task IDs, capability, approval and redacted execution result.
 
 ### Approvals
-- Pending operations with exact target and arguments.
-- Plain-language consequences and reversibility.
-- Approve, deny, or inspect details.
-- Expiry and reason approval is required.
-- No pre-selected approval by default.
+Exact operation, target, arguments, data transfer, impact, reversibility, expiry and reason. No preselected approval.
 
 ### Memory and Knowledge
-- Inspect stored facts and provenance.
-- Correct, pin, disable, or delete entries.
-- Search indexed documents and review source access.
-- Export and retention controls.
+Inspect/correct/delete durable memory, source permissions, index status and export/retention controls.
 
-### Skills
-- List installed, draft, disabled, enabled, and revoked skills.
-- Inspect source, permissions, dependencies, validation results, and version.
-- Enable only after review; disable and roll back.
+### Skills and Cells
+Display Viraz Skills separately from Nodecode Cells. Show version, provenance, compatibility, validation, requested capabilities and trust status. Never imply that a Cell is sandboxed by its manifest.
 
-### Providers and Integrations
-- Configure local/remote models, STT/TTS, wake-word, web search, weather, and other services.
-- Show whether a provider is local or remote.
-- Disclose which data a provider receives.
-- Test connectivity and inspect health.
-- Revoke credentials and disable network access.
+### Providers and Runtime
+Show Nodecode version/health, model/provider status, local/remote data flows, voice providers and credential revocation.
 
 ### Settings and Privacy
-- Wake-word mode on/off and phrase list.
-- PTT enablement and shortcut.
-- Microphone and output device.
-- Spoken response on/off.
-- Network/provider permissions.
-- Memory/transcript/audit retention.
-- Startup/tray behavior, notifications, updates, and diagnostics.
+Wake-word, PTT, audio devices, TTS, memory/retention, network/provider permissions, startup, updates and diagnostics.
 
-## 4. CLI experience
+## 4. CLI
 
-The CLI should be discoverable and safe:
-- Help and capability listing must not execute actions.
-- Interactive mode should show task IDs, state transitions, and pending approvals.
-- Script mode should have stable machine-readable output and exit codes.
-- Destructive commands should not be triggered by ambiguous abbreviations.
-- A script must not be able to approve an out-of-sandbox action unless the user has explicitly configured a narrow, auditable automation grant.
-- Secrets must not be echoed into terminal output or shell history.
+- Help and capability listing do not execute actions.
+- Interactive mode shows task IDs and state transitions.
+- Script mode provides stable machine-readable output and exit codes.
+- Pending approvals are explicit and cannot be bypassed by scripting.
+- Secrets are not echoed into terminal output or history.
+- Runtime/process diagnostics distinguish the Rust host from Nodecode.
 
-## 5. Persian, English, and mixed content
+## 5. Voice interaction
 
-- Support Persian right-to-left and English left-to-right layouts.
-- Direction should be selected per text region, not forced globally.
-- Mixed code, paths, URLs, numbers, and Latin product names should remain legible inside Persian text.
-- Do not reverse file paths or command strings in the UI.
-- Use locale-aware date, number, and calendar formatting; the stored timestamp remains timezone-aware and unambiguous.
-- Language can be detected per user turn. The user may set a preferred response language.
-- Names, technical identifiers, and code are not translated or normalized in a way that changes meaning.
+Wake monitoring, active capture, transcription, Nodecode processing, approval, execution and TTS are distinct states. PTT remains available with wake-word off. TTS is independently disableable and interruptible.
 
-## 6. Accessibility and keyboard use
+## 6. Persian, English and mixed content
 
-- Essential desktop tasks must be keyboard accessible.
-- Controls need accessible names and state announcements.
-- Color must not be the only way to communicate microphone, approval, or task state.
-- Focus order and modal dialogs must be predictable.
-- Provide high-contrast and scalable text behavior where supported.
-- CLI should remain a viable path when GUI or audio is unavailable.
+Use per-region text direction. Preserve file paths, URLs, code, numbers and identifiers within Persian RTL layouts. Dates/numbers are locale-formatted while stored timestamps remain unambiguous. Names and technical terms are not translated in a way that changes meaning.
 
-## 7. Approval experience
+## 7. Accessibility
 
-Approval is not a generic "Are you sure?" prompt. It should display:
-- What Viraz intends to do.
-- Exact targets and arguments.
-- What information will be read, changed, uploaded, or deleted.
-- Whether the action is reversible.
-- Why approval is required.
-- How long the approval remains valid.
+Core workflows are keyboard accessible. Controls have accessible names and state announcements. Color and sound are never the only indicators of microphone state, approval or task progress. CLI remains viable when GUI/audio is unavailable.
 
-Changing the operation after approval invalidates the approval. High-impact actions must require an explicit, deliberate interaction. Voice recognition alone is insufficient.
+## 8. Approval UX
 
-## 8. Notifications and proactive behavior
+Display what Viraz proposes, exact target/arguments, data read/changed/uploaded/deleted, impact, reversibility, expiry and why approval is needed. Changing an argument invalidates approval. Voice recognition and Nodecode output cannot approve an operation.
 
-Reminders and background task notifications should be user-configured. Each scheduled task should expose its schedule, time zone, recurrence, action scope, expiration, and notification channel. Notifications must not hide the fact that an action requires approval. A notification click should open a reviewable pending item, not automatically execute it.
+## 9. Open questions
 
-## 9. Open UX questions
+- Tray-first or main-window-first?
+- Which screens are essential for the first desktop release?
+- Default PTT shortcut and conflict resolution?
+- Which approval methods are supported in CLI-only mode?
+- Notification channels, accessibility checks and minimum display sizes?
 
-- Is the desktop app a single main window, tray-first, or both?
-- Which screens must be included in the first usable release?
-- What is the default PTT shortcut and how are shortcut conflicts resolved?
-- Should the wake phrase be visible in tray state or only in the main window?
-- Which notification channels are acceptable?
-- Which accessibility checks and minimum supported display sizes are required?
-- What UI confirmation methods are available when only CLI is running?
+See Issues #6, #17 and SECURITY.md.

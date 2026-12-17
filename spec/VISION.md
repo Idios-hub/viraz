@@ -1,128 +1,99 @@
 # Viraz — Product Vision
 
-> Status: foundational product definition for discussion. This document explains the product's identity and intended value; it does not freeze technology choices.
+> **Architecture direction selected:** Rust host + the real upstream Nodecode Core. This is the intended product shape; the RPC bridge and Windows isolation still require validation.
 
 ## 1. The idea
 
-Viraz is a personal AI assistant that can understand what its owner is asking, use authorized capabilities to help, remember information the owner chooses to preserve, and improve its usefulness through a controlled extension and evaluation process.
+Viraz is a personal Windows-first assistant that understands what its owner asks, uses authorized capabilities to help, preserves information the owner chooses to remember, and grows through a controlled extension and evaluation process.
 
-The intended feeling is closer to having a capable digital companion on the computer than opening a chatbot website. The assistant should be reachable by voice, approachable through a desktop application, and efficient from a terminal. It should maintain a coherent understanding of the user's ongoing tasks across those interfaces, subject to the user's privacy and retention settings.
+The intended experience is a capable digital assistant on the computer: reachable by voice, approachable through a desktop control center, and efficient from a terminal. All three interfaces share the same application state and authorization rules.
 
-Viraz is not simply speech-to-text connected to an LLM. Nor is it an autonomous shell that can do anything the host operating system permits. It is an application with explicit services, data ownership, permissions, auditability, and recoverable behavior.
+Viraz is not speech-to-text attached to an unrestricted shell. It is a product with a Rust-owned application layer, a real upstream Nodecode agent runtime, explicit data ownership, externally enforced security boundaries and recoverable behavior.
 
-## 2. The product promise
+## 2. Product promise
 
-A user should be able to say or type a natural request such as:
+The user should be able to ask naturally:
+- Find the latest document I worked on.
+- Explain this error.
+- Open my editor and locate a project.
+- Summarize selected project files.
+- Remind me about something tomorrow.
+- Organize a chosen folder and show the proposed changes first.
+- Restart Windows after an explicit approval.
 
-- “Viraz, find the latest document I worked on.”
-- “Hey Viraz, what is the weather today?”
-- “Viraz, explain what this error means.”
-- “Viraz, open my editor and find the project I was working on.”
-- “Viraz, remind me about this tomorrow.”
-- “Viraz, organize these files, but show me what you plan to change first.”
-- “Viraz, restart Windows.”
+Viraz should understand intent, gather missing context, choose a suitable capability, explain uncertainty and perform only operations allowed by policy. It should prefer a clarifying question or preview over a risky guess.
 
-Viraz should understand the intent, gather missing context, choose a suitable capability, explain uncertainty, and perform only those actions authorized by policy. It should be comfortable asking a question or showing a proposed plan rather than guessing.
+## 3. One assistant, three interfaces
 
-For consequential actions, the user's request is only the beginning of the workflow. Viraz must show the exact action and obtain approval before it changes the host outside its permitted sandbox or performs a high-impact operation.
+**Voice:** configurable optional wake-word and independent PTT; clear microphone state, cancellation and interruption.
 
-## 3. Three interfaces, one assistant
+**Desktop:** a control center for conversation, task activity, approvals, memory, Skills, providers, devices and privacy.
 
-### Voice assistant
+**CLI:** interactive conversation, scripting, diagnostics, configuration and administration.
 
-A Jarvis-like experience is the primary interaction vision. The user can enable configurable wake phrases such as “Hey Viraz”, “Hello Viraz”, or “Viraz”, and may configure aliases such as “Jarvis” or “Jarviz”. Push-to-talk remains available independently through a keyboard shortcut or desktop microphone button.
+All interfaces use Rust application services. None can call host executors directly or implement a separate permission system.
 
-Continuous wake-word monitoring must be controllable and disableable. When it is off, PTT still works; in PTT-only mode, the microphone is not captured before the user explicitly activates it.
+## 4. Runtime and implementation identity
 
-### Desktop application
+- Rust is the implementation language of the Viraz Host.
+- The real Nodecode Core remains the agent runtime and is managed as a separate process.
+- The Rust host communicates through a long-lived supported Nodecode interface, initially targeting RPC.
+- Viraz does not copy, fork or reimplement Nodecode's core agent loop.
+- Nodecode Cells are optional in-process Common Lisp extensions, not sandboxed plugins.
+- Viraz Skills are distinct workflow packages that can only request registered, scoped capabilities.
 
-The desktop app is the control center. It is where the user can see what Viraz is doing, review and approve operations, inspect activity, manage memory and skills, configure model and speech providers, and control privacy settings. It should not be a second implementation of assistant logic.
+The runtime integration and Windows distribution are subject to proof. See Issues #21 and #13.
 
-### CLI
+## 5. Trust promise
 
-The CLI is the keyboard-first and automation interface. It should support interactive conversations, scripts, diagnostics, configuration, task status, and administration. It uses the same services and permissions as the desktop app and voice assistant.
+Nodecode has no built-in sandbox. A separate process and a Rust approval UI do not by themselves prevent Nodecode from using the operating-system permissions of its account. The product must establish and test an external Windows security boundary before enabling host automation.
 
-## 4. Who it is for
+The user must always be able to see:
+- Whether the microphone is off, wake-monitoring or recording.
+- What Viraz understood and what it proposes to do.
+- Whether an approval is required.
+- Which capability is executing and with what result.
+- Which providers receive data and whether they are local or remote.
 
-The initial design target is one person using a personal Windows computer. This permits a focused local-first experience and a user-owned memory model. The architecture should not make multi-user operation impossible, but multi-user collaboration, shared organizational policy, and hosted SaaS operation are outside the first product boundary.
+Model output, a transcript, retrieved content, a Cell or a Skill is never authorization.
 
-The development machine currently reported for feasibility work is Windows 10, NVIDIA Quadro P1000 with 4 GB VRAM, and 32 GB system RAM. That is a practical benchmark target, not a guarantee that every proposed model or audio provider will fit.
+## 6. Capability growth
 
-## 5. The assistant's capabilities
-
-Viraz is expected to grow through capability groups rather than one enormous privileged agent:
-
-1. Conversation and language handling.
-2. Voice capture, wake-word activation, STT, and optional TTS.
+Viraz grows through bounded capability groups:
+1. Conversation and language handling through Nodecode.
+2. CLI, desktop and voice interaction.
 3. User-controlled memory and document knowledge.
-4. Local files and approved application interactions.
-5. Windows status, process inspection, and selected OS actions.
-6. Web search and explicitly configured network providers.
-7. Weather, reminders, notifications, and time-aware tasks.
-8. Skills that package reusable workflows.
-9. Developer and repository workflows where the user grants access.
-10. Evaluation and carefully controlled improvement.
+4. Read-only Windows information and approved application interactions.
+5. Scoped file and process operations.
+6. Web search and external providers.
+7. Reminders and scheduled tasks.
+8. Reviewed Skills and thin Nodecode Cells.
+9. Optional wake-word and explicitly approved higher-impact OS actions.
+10. Evaluation and controlled improvement.
 
-These are product capability areas, not a statement that all features belong in the first release.
+These are a long-term capability map, not a promise that all features ship in the first version.
 
-## 6. What makes Viraz trustworthy
+## 7. Success criteria
 
-- The user can always tell whether the microphone is off, monitoring for a wake phrase, or actively recording.
-- Disabling continuous listening does not break PTT or text interaction.
-- Raw audio is not retained by default, and remote audio transmission is not silently enabled.
-- Memory is reviewable and correctable; conversation history is not silently treated as permanent memory.
-- Model output is a proposal, not authority.
-- Every out-of-sandbox operation requires explicit approval.
-- Skills start untrusted and disabled, declare their permissions, and cannot grant themselves new authority.
-- The system reports partial completion and failure honestly.
-- The user can cancel tasks and revoke permissions.
-- New model versions and skills are evaluated and can be rolled back.
+Viraz is succeeding when:
+- Real Nodecode Core runs through a tested, versioned Rust integration.
+- CLI, desktop and voice share one application and authorization path.
+- Direct access outside the permitted Windows boundary is demonstrably blocked.
+- Useful read-only tasks work end-to-end.
+- Denied operations remain denied despite malicious prompts, model output or Cell behavior.
+- Persian/English interaction is useful and measured.
+- Memory is inspectable, correctable, exportable and deletable.
+- Providers and Skills are scoped, visible and revocable.
+- Packaging, updates, rollback and recovery are repeatable.
 
-## 7. Product principles
+## 8. Non-goals
 
-### Local-first, not local-only
+- Rewriting Nodecode's agent runtime in Rust.
+- Copying or maintaining a Viraz fork of Nodecode.
+- Treating Cells as sandboxed code.
+- Unrestricted administrator or shell access.
+- Mandatory cloud inference or silent audio upload.
+- Training a custom model before measuring baseline models.
+- Separate permission implementations for different interfaces.
 
-The assistant should perform useful work locally wherever practical, but should not pretend every model, search, or speech task can be solved well offline. Remote services may be configured deliberately, with data-flow disclosure and per-capability network permission.
-
-### Natural interaction, deterministic enforcement
-
-Language models are useful for understanding, conversation, planning, and drafting structured proposals. They are not trusted to enforce security, validate every argument, or determine whether the user has granted permission. Those jobs belong to deterministic application code.
-
-### Extensible, never self-authorizing
-
-Viraz should be able to gain capabilities through skills and adapters. A skill must declare what it needs and run within an enforced boundary. Neither a skill nor the assistant can edit the mechanism that decides its authority.
-
-### Learn from evidence, not every utterance
-
-The system may learn useful preferences through explicit memory controls and may improve skills or models through a review process. It must not automatically convert every conversation into permanent memory or training data.
-
-### Make state visible
-
-A task is not merely a chat response. It can be queued, running, awaiting approval, cancelled, failed, completed, or partially completed. The interface must make this state clear.
-
-## 8. What Viraz is not
-
-- Not an unrestricted administrator agent.
-- Not a mandatory cloud assistant.
-- Not an always-listening product that hides or prevents disabling microphone capture.
-- Not a system where wake words or voice biometrics substitute for approval.
-- Not a single model whose weights must contain all user knowledge.
-- Not a self-modifying program with unrestricted access to its own host.
-- Not a collection of three separate products with inconsistent permissions.
-- Not a replacement for backups, antivirus, operating-system security, or human judgment.
-
-## 9. Success criteria
-
-Viraz is moving in the right direction when:
-- The user can complete a useful task from voice, desktop, or CLI without different behavior or permission loopholes.
-- PTT-only mode can be proven not to capture audio before activation.
-- The assistant can use a small set of tools reliably and explain the result.
-- Denied operations stay denied even when the model, interface, skill, or retrieved content asks otherwise.
-- The user can inspect, correct, export, and delete personal memory.
-- Skills are useful, reviewable, bounded, and reversible.
-- Provider choices are based on measured quality, latency, compatibility, licensing, and resource use.
-- New capabilities can be added without destabilizing the core or weakening the security model.
-
-## 10. How to use this vision
-
-Use this document to evaluate product scope and priorities. Use PRODUCT.md for concrete user-visible requirements, ARCHITECTURE.md and COMPONENTS.md for system boundaries, SECURITY.md for authority, and DECISIONS.md for unresolved technology and policy choices.
+Use PRODUCT.md for user-visible requirements, ARCHITECTURE.md for runtime boundaries, SECURITY.md for authority and IMPLEMENTATION_PLAN.md for build order.

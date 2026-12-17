@@ -1,150 +1,131 @@
 # Viraz Testing and Evaluation Strategy
 
-> Status: quality strategy. Exact frameworks and CI matrix are open until the implementation language and packaging are selected.
+> Testing includes the upstream runtime boundary and the Windows authority boundary. Mocked policy tests are necessary but are not proof of isolation.
 
 ## 1. Testing objectives
 
-Viraz must be tested not only for successful responses but also for denied actions, privacy boundaries, failures, duplicate triggers, cancellation, and recovery. A system that demonstrates only the happy path is not ready for host automation.
+Test expected behavior and the cases where Viraz must refuse: unauthorized operations, malicious model/Cell behavior, privacy boundary violations, process failures, duplicate triggers, cancellation, partial completion and recovery.
 
 ## 2. Test layers
 
-### Unit tests
-- Schema parsing and validation.
-- Policy rule evaluation and action fingerprinting.
-- Task-state transition validity.
-- Memory classification and retention rules.
+### Rust unit tests
+- Schema parsing, validation and canonical action fingerprints.
+- Policy decisions, exact approvals and expiry.
+- Task-state transitions, cancellation and idempotency.
+- Memory classification and retention.
 - Skill manifest validation.
-- Provider adapter argument normalization.
-- Localization formatting and text direction utilities.
+- Provider argument normalization.
+- Localization and direction formatting.
+
+### Nodecode contract tests
+Against each supported pinned Nodecode version:
+- RPC command framing and response parsing.
+- Long-lived connection over multiple turns.
+- Session replay/subscription behavior.
+- Streaming output and event ordering.
+- Start/steer/cancel/interrupt/state behavior where supported.
+- Malformed, truncated, oversized and out-of-order frames.
+- stdout protocol separation from stderr diagnostics.
+- Version mismatch and unsupported capability behavior.
 
 ### Component/integration tests
-- Model gateway with mocked providers.
-- STT/TTS/wake-word lifecycle with simulated audio devices.
-- Tool gateway to policy and executor adapter.
-- Memory service with storage migrations.
-- Skill registry/runtime with isolated fixtures.
-- Approval expiration, exact-scope binding, and audit creation.
+- Rust supervisor with a real Nodecode process.
+- Process readiness, graceful shutdown, crash, restart and backpressure.
+- Nodecode turn proposals mapped to Viraz task IDs.
+- Policy/broker path with typed capabilities.
+- Data persistence and migrations.
+- Voice capture/STT/TTS lifecycle.
+- Approval expiration, exact-argument binding and audit creation.
 
 ### End-to-end tests
-- Text question through CLI.
-- Voice PTT through desktop to transcript and response.
-- Wake-word activation and return to monitoring.
-- User denies an approval; no side effect occurs.
-- User approves an exact action; one side effect occurs.
-- Cancellation during capture, transcription, planning, and execution.
-- Provider outage and safe offline fallback.
+- CLI text request through real Nodecode and streamed response.
+- Harmless read-only tool proposal through Rust validation, policy and broker.
+- Denied proposal produces no side effect.
+- User denial produces no side effect.
+- Exact approved operation runs once.
+- RPC disconnect during a turn is reported truthfully.
+- Cancellation during capture, transcription, planning and execution.
 - Memory inspect/correct/export/delete.
-- Skill draft, validate, review, enable, revoke, rollback.
+- Skill/Cell update, disable, revoke and rollback.
 
-### Security tests
-- Prompt injection in page, file, and memory content.
-- Invalid tool schema and hallucinated tool ID.
-- Out-of-sandbox path and ungranted network request.
-- Stale, replayed, or argument-mismatched approval.
-- Symlink/reparse-point escape and path traversal.
-- Malicious archive and dependency behavior.
-- Credential redaction and attempted exfiltration.
-- Skill attempting policy/audit modification.
-- Resource exhaustion and denial-of-service behavior.
-- Cross-interface privilege bypass.
+## 3. Windows isolation tests — release blocker for automation
 
-### Hardware/platform tests
-Run on the supported Windows version and target hardware:
-- Microphone permissions and device switching.
-- Global shortcut behavior and focus loss.
-- Audio capture and output interruption.
-- GPU/CPU inference and memory pressure.
-- Sleep/resume and process restart.
-- Sandbox restrictions and teardown.
-- Install, update, rollback, and uninstall.
+Run against the actual OS boundary on supported Windows systems:
+- Nodecode cannot directly read prohibited user directories or credentials.
+- Nodecode cannot launch prohibited executables or unrestricted child processes.
+- Nodecode cannot access unapproved network destinations.
+- Cell code inherits only the restricted Nodecode boundary.
+- Nodecode can reach only the intended authenticated broker endpoint.
+- Broker rejects malformed, unauthenticated, replayed and oversized requests.
+- Isolation unavailable or unhealthy results in denial.
+- A broker or supervisor crash does not trigger an unrestricted fallback.
+- A compromised Nodecode/Cell cannot modify Rust policy or audit state.
 
-## 3. Voice evaluation
+A successful unit test or prompt instruction is not proof of Windows isolation.
 
-Maintain a consented, versioned Persian/English test corpus. Cover:
-- Persian, English, and code-switched speech.
-- Accents, names, product names, file paths, and technical terminology.
-- Near/far microphone, noise, echo, and silence.
-- Wake phrases and non-wake conversational speech.
-- Similar-sounding phrases, replay, television/background voices.
-- Commands that request safe actions and high-impact actions.
+## 4. Voice evaluation
+
+Maintain a consented, versioned Persian/English dataset covering code-switching, accents, names, technical terms, file paths, noise, echo, silence, wake phrases and command phrases.
 
 Metrics:
-- STT WER/CER by language and condition.
-- Wake false-accept and false-reject rates.
-- PTT capture correctness: zero capture before explicit activation in PTT-only mode.
-- End-to-end transcript latency and response latency.
-- Cancellation and mute reaction time.
-- Duplicate wake and duplicate execution rate.
+- STT WER/CER by language and environment.
+- Wake false-accept/false-reject.
+- PTT capture correctness: no capture before explicit activation.
+- End-to-end latency and cancellation/mute response.
+- Duplicate wake and duplicate side-effect rates.
 
-Raw audio in evaluation datasets requires explicit permission and controlled access; production raw audio retention remains off by default.
+Raw evaluation audio requires explicit consent and controlled retention. Production raw audio is not retained by default.
 
-## 4. Model evaluation
+## 5. Model and agent evaluation
 
-Use a stable benchmark with held-out examples. Measure:
-- Persian/English answer quality and mixed-language handling.
-- Tool proposal validity and correct argument extraction.
-- Clarification rate for ambiguous requests.
-- Hallucinated tool usage.
-- Resistance to prompt injection within the proposed tool protocol.
-- Latency, memory, VRAM, startup, and context behavior.
-- Regression relative to the current production candidate.
+Use held-out test sets. Measure:
+- Persian/English task completion and factuality.
+- Structured capability proposal validity.
+- Correct capability selection and argument extraction.
+- Clarification behavior for ambiguity.
+- Tool hallucination and repeated proposal behavior.
+- Prompt injection behavior with untrusted content.
+- Latency, context behavior, RAM/VRAM and concurrency.
+- Nodecode runtime overhead independently from model memory.
 
-Record model name/version, quantization, runtime, prompts, sampling settings, hardware, and dataset revision. Do not use a model's self-reported confidence as a substitute for evaluation.
+Record Nodecode version, model/runtime, quantization, settings, hardware, dataset and test commands.
 
-## 5. Sandbox and approval acceptance tests
+## 6. Resource and reliability tests
 
-For every action family, include paired cases:
-- Allowed inside a specifically granted sandbox scope.
-- Denied when outside scope.
-- Requires approval outside the sandbox.
-- Denied when sandbox health cannot be verified.
-- Denied when action arguments change after approval.
-- Denied when approval is expired or belongs to another task.
-- No execution after user denial.
-- At most one execution after repeated trigger/response.
-- Safe behavior when result is uncertain or partial.
+Measure cold/warm startup, idle memory, peak memory, CPU/GPU, stream backpressure, provider timeout, cancellation, long session behavior, crash recovery and multiple logical sessions. Do not equate logical agent count with process count.
 
-Security tests must run against the real OS isolation boundary on Windows, not only mocks.
+## 7. Observability tests
 
-## 6. Observability tests
+Logs must:
+- Include request/task/session/correlation identifiers.
+- Redact credentials and sensitive arguments.
+- Avoid raw audio and full document contents by default.
+- Distinguish denied, failed, cancelled, timed out, partial and outcome-unknown.
+- Diagnose failures without granting broad access to user data.
 
-Verify that logs:
-- Contain correlation IDs and relevant state transitions.
-- Redact tokens, passwords, private paths, and sensitive values.
-- Do not contain raw audio.
-- Do not leak full transcript or document contents by default.
-- Distinguish denied, failed, cancelled, timed out, partial, and succeeded states.
-- Can diagnose a failure without granting broad access to personal data.
+## 8. Release gates
 
-## 7. Release gates
+A capability is not ready until:
+- Functional and schema tests pass.
+- Denial-path and abuse tests pass.
+- Cancellation, timeout and partial-failure semantics are verified.
+- Data-flow and privacy behavior are documented.
+- Resource use fits a stated measured budget.
+- User-visible status and recovery guidance exist.
+- Provider/dependency licensing and provenance are reviewed.
 
-Do not release a capability until:
-- Functional acceptance tests pass.
-- Denied-path and abuse tests pass.
-- Cancellation, timeout, and partial-failure behavior is tested.
-- Privacy/data-flow behavior is documented.
-- Performance is within a measured and stated budget.
-- User-visible status and recovery guidance are present.
-- Provider and dependency license constraints are reviewed.
+Any failure in a security gate blocks the affected capability even if the happy path works.
 
-Higher-risk capabilities require stronger evidence. Failure of a security gate blocks the capability even if functional tests pass.
+## 9. Reproducibility
 
-## 8. Reproducibility
+Every report records OS build, hardware, runtime and dependency versions, Nodecode revision, model/provider version, configuration, dataset provenance, test command, seeds where relevant, raw metrics and known limitations.
 
-Every benchmark and compatibility report records:
-- OS build and machine specification.
-- Driver/runtime and package versions.
-- Model or provider version and configuration.
-- Dataset provenance and revision.
-- Test command, environment variables, and seed where relevant.
-- Raw metrics and a summary with known limitations.
+## 10. Open questions
 
-## 9. Open questions
+- Which test framework and CI matrix?
+- Which Windows versions are supported?
+- Which tests require a physical host or VM?
+- What are the numeric latency/resource/speech acceptance thresholds?
+- How will consented speech samples be stored?
 
-- Which unit/integration/E2E framework will be used?
-- Which Windows versions will be supported?
-- Which security tests can run in CI versus require a physical host?
-- What are acceptable targets for wake false-accept, STT WER/CER, and latency?
-- How will consented speech samples be stored and accessed?
-
-See Issue #12 and the related voice/model issues.
+See Issues #4, #5, #12, #21 and #22.

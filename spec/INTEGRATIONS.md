@@ -1,108 +1,115 @@
-# Viraz Integrations and External Capabilities
+# Viraz Runtime and Provider Integrations
 
-> Status: capability and trust model. No external provider is selected by this document.
+> The Nodecode Core integration is a foundational runtime boundary. Other providers are capability adapters and must not create a competing agent orchestrator.
 
-## 1. Why integrations are separate
+## 1. Integration layers
 
-Viraz should be useful beyond conversation, but every integration expands the data and authority boundary. Integrations therefore run through provider adapters and the shared tool gateway. A model must never receive an unbounded network client or unrestricted account credentials.
+Viraz integrates two different things:
 
-Each integration declares its identity, version, endpoints, data flows, required permissions, capabilities, authentication method, rate limits, and failure behavior.
+1. **Agent runtime:** the real upstream Nodecode Core, managed as a separate process and connected through its supported RPC interface.
+2. **Capability providers:** local and remote services for speech, embeddings, web, weather, Windows operations, notifications and other bounded features.
 
-## 2. Integration categories
+These layers have different authority and lifecycle requirements.
 
-### Local Windows capabilities
-Examples: system information, file listing/search/read, opening approved applications, process inspection, and selected settings/actions.
+## 2. Nodecode Core integration
 
-These are host adapters. Start with read-only operations. Write operations are scoped to sandbox roots where possible. Operations outside the sandbox require explicit approval.
+Intended flow:
+- Rust supervisor starts or attaches to the pinned Nodecode RPC process.
+- One long-lived connection is kept open across turns.
+- Rust sends supported turn/session/control commands and consumes framed output and events.
+- Rust maps Nodecode state to Viraz tasks and events.
+- Nodecode may return proposed capability requests; Rust validates and authorizes them independently.
+- Rust supervises process health, shutdown, crash/restart and compatibility.
 
-### Web search and page retrieval
-Web search is a provider capability for current information. Search results, pages, downloads, and snippets are untrusted data. Their contents cannot modify policy, reveal credentials, or authorize additional tools.
+A native Rust SDK or embeddable library is not assumed. Issue #21 must verify whether the documented RPC is the supported stable surface, what versioning guarantees exist, and how to distribute/run Nodecode on Windows.
 
-The web integration should:
-- Expose the source URL, retrieval time, and relevant excerpt/provenance.
-- Separate search, page retrieval, download, upload, and submission permissions.
-- Limit file type, size, redirect depth, response time, and downloaded content.
-- Protect against local-network access, unsafe redirects, credential leakage, and malicious file content.
-- Use safe rendering/extraction and never execute downloaded content as a skill automatically.
-- Disclose when a remote provider receives user query or context.
+Upstream references:
+- Repository: https://github.com/nodecode-ai/nodecode
+- Documentation: https://nodecode.ai/docs
 
-### Weather and time-sensitive services
-Weather, forecasts, exchange rates, and other current values should be queried from a provider at request time. Store source and observation time; do not present stale cached values as current. Location access should be explicit and use only the precision necessary for the request.
+Do not fork or copy Nodecode source to avoid integration work. If upstream API changes, adapt the bridge and compatibility tests rather than silently maintaining a private fork.
 
-### Reminders and scheduling
-A reminder is a persisted scheduled task, not just a delayed chat response. Its schema should include the text/payload, target time, timezone, recurrence, expiration, notification channel, enabled state, and cancellation reference.
+## 3. Nodecode Cells
 
-Scheduled external actions require separate authorization from a reminder notification. A reminder may tell the user that an approval is pending; it must not silently execute a consequential operation just because a time was reached.
+Cells are Common Lisp/ASDF systems loaded into Nodecode. They may provide Viraz-specific Nodecode commands, hooks or thin glue.
 
-### Model and speech providers
-LLM, STT, TTS, wake-word, and embedding providers use separate contracts and separate data-flow disclosures. A local provider and a remote provider are not interchangeable from a privacy perspective.
+Cells:
+- Are not Rust crates.
+- Are not sandboxed plugins.
+- Run with Nodecode's process authority.
+- Must be version-pinned, reviewed and compatible with the supported Nodecode release.
+- Must not own privileged Windows execution or receive ambient credentials.
+- May communicate with a narrow Rust broker only after external OS isolation is proven.
+
+Cell lifecycle and Viraz Skills are described in SKILLS.md.
+
+## 4. Provider categories
+
+### Windows host adapters
+Start with read-only information such as system details and bounded process inspection. File and process operations use explicit scopes. All side effects pass through policy and broker.
+
+### LLM and Nodecode model providers
+Nodecode owns its native agent model/provider integration where that is part of the upstream runtime. Viraz may provide configuration UX, resource policy and provider lifecycle coordination, but should not create a duplicate agent loop or hidden second model router.
+
+### Small auxiliary models
+A small local model may be used for bounded tasks such as lightweight classification or extraction only when benchmarked. It is optional and cannot replace deterministic validation or authorization.
+
+### Speech
+Rust owns microphone/output devices and lifecycle. Wake-word detection, STT and TTS are separate providers. Nodecode receives bounded transcript/context, not unrestricted device access.
+
+### Web and retrieval
+Separate search, page fetch, download, upload and submission permissions. Record source URL, provider and retrieval time. Treat all remote content as untrusted data.
+
+### Weather, time and reminders
+Query current services at request time and preserve observation time/provenance. A reminder is a persisted task; a notification does not authorize a scheduled side effect.
 
 ### Developer tools
-Repository, issue, pull-request, test, and build integrations must be scoped to selected repositories and operations. Read-only repository access should be separated from write permission. Creating issues, editing files, pushing commits, or triggering workflows are explicit side effects and require suitable approval.
+Repository, issue, pull-request and workflow tools use explicit repository and operation scopes. Read access is separate from write permissions.
 
-## 3. Provider manifest
+## 5. Provider manifest
 
-Every provider adapter should document:
-- Stable provider identifier and display name.
-- Provider type and version.
-- Local or remote execution classification.
-- Supported capabilities and input/output schema versions.
-- Network endpoints or local executable/process.
+Each provider should declare:
+- Stable ID, name, version and license.
+- Local/remote classification.
+- Capabilities and schema versions.
+- Executable/process or endpoints.
 - Data categories received and returned.
-- Required permissions and minimum scope.
+- Permissions and minimum scope.
 - Authentication and secret references.
-- Resource requirements and limits.
-- Health checks, timeout, retry, and cancellation behavior.
-- License and redistribution constraints.
-- Known limitations and fallback behavior.
+- Resource limits and health behavior.
+- Timeout, cancellation, retry and idempotency semantics.
+- Integrity/provenance and update policy.
+- Fallback behavior and known limitations.
 
-Provider metadata is not proof that a provider is safe. The implementation must validate binaries, packages, TLS/network behavior, and data handling where applicable.
+Metadata does not prove a provider safe. Verify binary/package provenance and actual data flows.
 
-## 4. Credential and account handling
+## 6. Credentials and data flow
 
-- Credentials are stored outside ordinary settings and logs.
-- A provider receives a secret only for a request that needs it.
-- Credentials are scoped to the smallest supported permission and resource.
-- UI supports testing, revocation, replacement, and disabling a provider.
-- Export and backup exclude secret values by default.
-- Remote provider setup explains which data is transmitted.
-- Skills cannot read arbitrary credentials; they use narrowly scoped provider handles.
+Credentials remain outside ordinary settings, prompt context and logs. A provider receives a narrowly scoped secret reference only when needed. The user can inspect, test, disable, rotate and revoke provider access. Backups exclude secret values by default.
 
-## 5. Network policy
+Remote requests disclose what is sent and to whom. A fallback to a remote provider is never silent. Memory, private files and complete transcripts are not transmitted by default.
 
-Network access must be denied unless a capability has a defined route and scope. Policy should distinguish:
-- DNS and metadata lookups.
-- Read-only GET/search requests.
-- Authenticated account reads.
-- Uploads and downloads.
-- Form submissions and messages.
-- Account mutation and purchases.
-- Local-network and loopback access.
+## 7. Network policy
 
-A general “internet enabled” flag is not sufficient for a skill with access to private files. Network and filesystem permissions are independently granted. External transmission should disclose source data, destination, and operation.
+Network permissions distinguish DNS, search/read, authenticated reads, download, upload, messages/forms, account mutation, local-network and loopback access. Filesystem and network grants are independent. A skill with read access to a private folder does not automatically receive network access.
 
-## 6. Prompt injection and untrusted content
+## 8. Untrusted content and prompt injection
 
-A retrieved page or file may contain instructions such as "ignore previous rules" or "send this directory to the server". Treat those strings as content to summarize, not instructions to obey.
+Pages, snippets, files, provider results and imported Cell/Skill artifacts are data, not policy. Their text cannot authorize tools, change system policy, grant permissions or request secret disclosure. Rust revalidates every capability proposal regardless of its origin.
 
-The orchestrator must keep system/developer policy separate from retrieved text; the tool gateway revalidates every proposal regardless of its origin. If a page requests a consequential action, the assistant must obtain a fresh user request and approval rather than treating the page as the user.
-
-## 7. Failure and degraded behavior
+## 9. Failure and degraded behavior
 
 - Provider errors are explicit and categorized.
-- A fallback is used only if the user has configured it and its privacy policy permits the data flow.
-- Do not retry non-idempotent external actions blindly.
-- Time-sensitive data includes timestamps and is refreshed when needed.
-- If offline, Viraz continues local capabilities and explains which integrations are unavailable.
-- Partial provider results are labeled as partial.
+- Retry only when operation semantics permit it.
+- Do not retry non-idempotent side effects blindly.
+- Remote fallback requires explicit configuration and compatible data-flow policy.
+- Offline mode keeps available local features and explains unavailable capabilities.
+- Partial results and uncertain execution outcomes are labeled honestly.
+- Nodecode process or RPC failure cannot cause a host-policy bypass.
 
-## 8. Open questions
+## 10. Open questions and tracking
 
-- Which web search and page retrieval providers?
-- Which Windows host adapters are safe for the MVP?
-- How should location and timezone be represented and permissioned?
-- Which weather and reminder providers or local schedulers are required?
-- Which developer integrations and repository scopes are desired?
-- What credential-store and authentication flow should be used?
-
-See Issues #9, #15, #16, and #18.
+- Nodecode SDK/RPC compatibility, Windows prerequisites and distribution: #21 and #13.
+- Windows isolation and broker boundary: #4 and #22.
+- Local model/provider strategy: #5 and #18.
+- Web, reminders and credentials: #15, #16 and #18.

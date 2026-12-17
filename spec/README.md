@@ -1,85 +1,77 @@
 # Viraz Specification
 
-> **Status:** discussion baseline. This specification makes product behavior, system boundaries, and unresolved questions explicit before implementation. Accepted product decisions are listed in DECISIONS.md; they are not claims of technical validation.
+> **Status: architecture direction selected; implementation and platform validation pending.** This specification describes the intended product and system. It distinguishes accepted direction from technology that still requires a proof on Windows.
 
-## 1. Product definition
+## 1. Product and architecture baseline
 
-Viraz is a personal, Windows-first assistant with three peer interfaces: a Jarvis-like voice assistant, a desktop graphical application, and a CLI. Persian and English are first-class languages.
+Viraz is a personal, Windows-first assistant with three peer interfaces: voice, desktop, and CLI. Persian and English are first-class.
 
-All three interfaces use one shared application core, memory and skill systems, and authorization policy. Viraz understands natural-language requests and uses explicitly authorized capabilities to help with the user's digital environment.
+The selected architecture is:
 
-Viraz is not an unrestricted autonomous shell, a single LLM wrapped in a microphone, or a service that silently sends audio and private data to the cloud.
+- **Rust is the Viraz host language.** It owns application services, interface adapters, Windows integration, deterministic operations, policy, approvals, auditing, data lifecycle, and resource controls.
+- **The real upstream Nodecode Core is the agent runtime.** Viraz connects to it as an independent runtime process; it does not copy or reimplement its core.
+- **Nodecode RPC is the initial integration direction.** A long-lived RPC connection is preferred over starting one runtime per prompt. The protocol, Windows startup, distribution, and compatibility must be proven in Issue #21.
+- **Nodecode Cells are narrow extensions.** They can provide Nodecode-native commands/hooks, but run with the authority of the Nodecode process. They are not a sandbox and must not perform privileged Windows operations.
+- **Hybrid AI is the strategy.** LLMs handle natural-language understanding, reasoning, and language generation. Deterministic Rust services handle policy, validation, execution, scheduling, and state.
+- **Security is externally enforced.** Nodecode has no built-in sandbox. Host automation remains disabled until Windows isolation and broker boundaries pass tests in Issues #22 and #4.
 
-## 2. Confirmed decisions
+## 2. Important terminology and runtime semantics
 
-- Persian and English are first-class; mixed-language input is in scope.
-- Voice, desktop GUI, and CLI are peer interfaces over shared services.
-- Optional wake-word monitoring supports configurable phrases: “Hey Viraz”, “Hello Viraz”, and “Viraz”; “Jarvis”/“Jarviz” may be configured aliases.
-- PTT is available through a configurable keyboard shortcut and desktop microphone button.
-- Disabling continuous wake-word listening does not disable PTT or text input. In PTT-only mode, capture begins only after explicit activation.
-- Broader autonomy is allowed only inside a constrained sandbox. Every out-of-sandbox operation requires explicit approval.
-- Voice recognition, wake phrase, transcript, model output, and skill execution are not authorization.
-- Raw audio is not retained by default.
-- Model, STT, TTS, wake-word, storage, and tool providers remain replaceable until evidence supports a choice.
+"Independent runtime" means Nodecode remains its own upstream runtime/process, supervised and connected by the Rust host. It does **not** automatically mean spawning one Nodecode process for every logical agent.
+
+Initial agent independence is logical: distinct roles, context, permissions, and sessions within the Nodecode organism. Separate Nodecode processes may be introduced only when isolation, fault containment, or measured resource behavior justifies them.
+
+A Nodecode Cell is not the same thing as a Viraz Skill. A Cell extends Nodecode inside its process. A Viraz Skill is a reviewed Viraz workflow/package that can request only registered, scoped capabilities through the Rust application and broker.
 
 ## 3. Specification map
 
-### Product and experience
 | Document | Responsibility |
 |---|---|
-| [VISION.md](VISION.md) | Product identity, mission, intended outcomes, and non-goals |
-| [PRODUCT.md](PRODUCT.md) | User-visible behavior, use cases, capabilities, and MVP boundaries |
-| [UX.md](UX.md) | Voice, desktop, CLI, accessibility, and localization |
-| [VOICE.md](VOICE.md) | Wake-word, PTT, audio lifecycle, STT, TTS, and privacy |
+| [VISION.md](VISION.md) | Mission, product promise, non-goals, success criteria |
+| [PRODUCT.md](PRODUCT.md) | User-visible behavior, scenarios, first-release scope |
+| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Planned repository structure and ordered build sequence |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Rust host, Nodecode Core, RPC, trust and process boundaries |
+| [COMPONENTS.md](COMPONENTS.md) | Service responsibilities, contracts, events, broker and task lifecycle |
+| [SECURITY.md](SECURITY.md) | Threat model, Windows isolation, permissions, approvals, fail-closed rules |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Nodecode integration, providers, external data flows and network permissions |
+| [MODELS.md](MODELS.md) | Hybrid AI strategy, model ownership, resource policy and evaluation |
+| [VOICE.md](VOICE.md) | Audio ownership, wake-word, PTT, STT and TTS |
+| [UX.md](UX.md) | Voice, desktop, CLI, approvals, localization and accessibility |
+| [DATA.md](DATA.md) | Persistence, schema, backup, export, migration and recovery |
+| [MEMORY.md](MEMORY.md) | Ephemeral context, durable memory, provenance, retention and deletion |
+| [SKILLS.md](SKILLS.md) | Viraz Skills, Nodecode Cells, trust and lifecycle distinctions |
+| [TESTING.md](TESTING.md) | Contract, integration, security, platform and benchmark requirements |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | Stable requirement IDs and Issue traceability |
+| [DECISIONS.md](DECISIONS.md) | Accepted direction, proposals, open choices and validation status |
+| [ROADMAP.md](ROADMAP.md) | Phases, dependencies, release gates and exit criteria |
+| [GLOSSARY.md](GLOSSARY.md) | Shared terminology |
 
-### Architecture and capabilities
-| Document | Responsibility |
-|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Logical system architecture, trust boundaries, and data/control flow |
-| [COMPONENTS.md](COMPONENTS.md) | Component responsibilities, APIs, task lifecycle, and invariants |
-| [INTEGRATIONS.md](INTEGRATIONS.md) | Web, weather, Windows, provider, and external-service boundaries |
-| [SKILLS.md](SKILLS.md) | Skill manifest, lifecycle, trust, permissions, and rollback |
-| [MODELS.md](MODELS.md) | LLM roles, local model strategy, evaluation, and evolution |
+## 4. Non-negotiable invariants
 
-### Data, privacy, and assurance
-| Document | Responsibility |
-|---|---|
-| [SECURITY.md](SECURITY.md) | Threat model, sandbox, permissions, approvals, and audit |
-| [MEMORY.md](MEMORY.md) | Memory categories, consent, retrieval, retention, and deletion |
-| [DATA.md](DATA.md) | Storage responsibilities, migrations, backup, export, and recovery |
-| [TESTING.md](TESTING.md) | Functional, security, speech, model, and hardware evaluation |
-| [GLOSSARY.md](GLOSSARY.md) | Shared vocabulary |
+1. No interface has its own authorization implementation.
+2. Nodecode and model output are untrusted with respect to host authority.
+3. All host side effects pass through Rust policy and a narrow broker.
+4. Nodecode and Cells never receive implicit access to unrestricted host resources.
+5. No host automation is enabled until actual Windows isolation has been tested.
+6. Unknown, stale, malformed, or mismatched authorization fails closed.
+7. No raw audio retention or remote transmission by default.
+8. A Nodecode Cell is not a sandbox; a manifest is not a permission grant.
+9. Deterministic tasks do not call an LLM without a reason.
+10. A task result reflects actual executor state, never a model's claim of success.
+11. Memory, skills, datasets, and model weights have separate lifecycles.
+12. Decisions are not marked validated until reproducible evidence exists.
 
-### Project control
-| Document | Responsibility |
-|---|---|
-| [DECISIONS.md](DECISIONS.md) | Accepted, proposed, and open decisions |
-| [REQUIREMENTS.md](REQUIREMENTS.md) | Stable requirement IDs and issue traceability |
-| [ROADMAP.md](ROADMAP.md) | Staged plan, dependencies, and exit criteria |
+## 5. Status vocabulary
 
-## 4. Non-negotiable principles
+- **Accepted direction:** agreed architectural/product direction.
+- **Proposed:** recommendation awaiting review or evidence.
+- **Open:** requires research, a user decision, or a prototype.
+- **Validated:** demonstrated with reproducible evidence on the target environment.
+- **Implemented:** present in source and covered by the appropriate tests.
+- **Released:** packaged, documented, and passed the release gates.
 
-1. Shared authority: interfaces never decide whether an action is permitted.
-2. Untrusted reasoning: model output is a proposal; validate structured requests before use.
-3. Explicit consent: every out-of-sandbox operation requires approval bound to the exact action and arguments.
-4. Fail closed: if a security boundary cannot be established or verified, deny the operation.
-5. Privacy by default: no raw audio retention or remote audio transmission by default; wake-word monitoring is optional.
-6. Provider independence: components depend on contracts, not a specific model vendor or SDK.
-7. Separate learning: memory, skill evolution, dataset curation, and model training are different workflows.
-8. Reversibility: settings, data, skills, and model upgrades should have export, rollback, or recovery paths where possible.
-9. Observable behavior: show what Viraz heard, understood, proposed, and actually did.
-10. Evidence before selection: compare alternatives on Windows before freezing implementation choices.
+A GitHub Issue being open or closed does not itself establish that a requirement is implemented.
 
-## 5. Decision semantics
+## 6. Change control
 
-- **Accepted:** direction agreed for specification work.
-- **Proposed:** recommended starting point that still needs discussion.
-- **Open:** requires research, prototype, or user decision.
-- **Validated:** demonstrated through reproducible evidence on target environment.
-- **Implemented:** present in code and covered by appropriate tests.
-
-A written requirement is not proof of implementation. A passing prototype is not automatically a production-ready security boundary.
-
-## 6. Change process
-
-For a small clarification, update the owning document and traceability table. For a consequential choice, add a decision record in DECISIONS.md with context, options, rationale, consequences, and validation status. Create one focused issue for research, implementation, or acceptance tests. Avoid duplicated issues and duplicated requirements.
+A focused clarification updates its owning document and requirement traceability. A consequential architectural choice receives a decision record with alternatives, rationale, risks, consequences, and validation evidence. Keep one canonical Issue per unit of work; use related-issue links instead of duplicated work items.

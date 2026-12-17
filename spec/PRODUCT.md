@@ -1,81 +1,98 @@
-# Product Requirements
+# Viraz Product Requirements
 
-> Status: product baseline for discussion. Requirement identifiers are defined in REQUIREMENTS.md.
+> This document defines intended user-visible behavior. Architecture and security decisions are detailed in ARCHITECTURE.md and SECURITY.md.
 
-## Vision
+## 1. Product baseline
 
-Viraz is a personal assistant that can be addressed naturally by voice, used through a desktop application, and controlled through a CLI. All interfaces share the same application services, permission policy, memory, skills, and task history.
+Viraz is one personal Windows-first assistant with three interfaces: voice, desktop and CLI. Persian and English are first-class, including mixed-language technical conversation.
 
-## Confirmed experience
+The selected system direction is a Rust application host connected to the real upstream Nodecode Core as its agent runtime. Nodecode handles agent turns; Rust owns product services, data, policy, approvals and Windows execution. The integration is not yet validated.
 
-- Persian and English are first-class languages; detect language automatically and handle mixed-language utterances.
-- Jarvis-like voice interaction with optional configurable wake phrases: Hey Viraz, Hello Viraz, Viraz. User-configured aliases may include Jarvis or Jarviz.
-- Push-to-talk through a configurable keyboard shortcut and desktop microphone button.
-- Disabling continuous wake-word listening does not disable PTT or text input.
-- Desktop GUI exposes conversation, microphone/listening state, approvals, activity, skills, providers, and privacy settings.
-- CLI supports interactive use, scripts, diagnostics, and administration.
-- Sensitive actions use the same policy regardless of whether requested by voice, GUI, or CLI.
+## 2. Core user experience
 
-## Interface requirements
+- A user can converse in Persian, English or mixed language.
+- The user can reach the same conversations and task status from CLI, desktop and voice.
+- The user can inspect what Viraz understood, what it plans to do and whether it actually executed the action.
+- The user can cancel a task and see failed, partial or uncertain outcomes.
+- The user can manage providers, memory, Skills, privacy and approval controls.
+- A user can keep using text/CLI when microphone, STT, TTS, GUI or network providers are unavailable.
 
-### Voice assistant
-- Show a persistent distinction between wake-word monitoring and active command recording.
-- Provide clear start/stop, mute, cancel, timeout, and approval feedback.
-- Treat assistant name/alias as a routing cue, never as authentication.
-- Never imply execution merely because speech was recognized.
+## 3. Interfaces
 
-### Desktop application
-- Display microphone, wake-word, PTT, and active-recording states.
-- Provide explicit independent controls for wake-word listening and PTT.
-- Show pending approvals with exact action, target, arguments, and consequences.
-- Provide accessible controls for memory, skills, providers, permissions, and privacy/retention settings.
-- Tray/background mode must be visible and user-controlled.
+### Voice
+- Configurable optional wake-word monitoring.
+- PTT by configurable shortcut and desktop microphone button.
+- PTT works when wake-word monitoring is disabled.
+- Clear off, monitoring, recording, transcription, processing, approval, execution and speaking states.
+- Independently disableable TTS and interruptible playback.
+- Rust owns capture/device lifecycle. Nodecode receives a bounded transcript/context request, not ambient microphone access.
+- No raw audio retention or remote transmission by default.
+
+### Desktop
+- Conversation and streaming response.
+- Task/activity history and cancellation.
+- Exact-scope approval screen.
+- Memory and knowledge inspection.
+- Skill and Cell status, provenance and compatibility.
+- Provider health and data-flow disclosure.
+- Microphone, wake-word, device, privacy, retention and update settings.
+- Keyboard accessibility and clear Persian RTL/English LTR behavior.
 
 ### CLI
-- Expose core operations without duplicating business logic.
-- Support scripted use with stable output and exit status.
-- Never silently elevate permissions because an invocation originated in a terminal.
+- Interactive conversation with the real Nodecode runtime.
+- Task status, streaming, cancellation and pending approval visibility.
+- Stable machine-readable scripting output and exit statuses.
+- Diagnostics and configuration commands.
+- No implicit privilege elevation for terminal-originated requests.
 
-## Functional capability areas
+## 4. Capability roadmap
 
-1. Conversation, context, and language handling.
-2. Audio capture, wake-word activation, STT, and optional TTS.
-3. User-controlled memory and knowledge retrieval.
-4. Versioned skills and tool execution.
-5. Windows integration: files, apps, processes, settings, and system actions.
-6. Optional web search and network-connected tools.
-7. Permission checks, approvals, audit events, and cancellation.
-8. Controlled data curation, model evaluation, and rollback.
+The first capability set is text conversation through Nodecode plus a safe, harmless, read-only demonstration tool through Rust policy and broker. Additional capabilities are gated behind security evidence.
 
-## MVP principles
+Capability groups:
+1. Text conversation and streaming.
+2. System information and other low-risk read-only tools.
+3. Scoped file discovery/read and approved application interactions.
+4. User-controlled memory and knowledge.
+5. PTT and STT, followed by optional TTS.
+6. Desktop control center.
+7. Reviewed Skills and minimal Nodecode Cells.
+8. Web, reminders and selected integrations.
+9. Optional wake-word and explicitly approved side-effecting Windows actions.
 
-- Begin with text interaction and PTT before enabling continuous wake-word monitoring by default.
-- Prioritize safe, read-only capabilities before side-effecting OS actions.
-- Require explicit confirmation for reboot/shutdown and destructive or security-sensitive operations.
-- Keep useful degraded modes when model, network, STT, or TTS providers are unavailable.
-- Do not make cloud services mandatory for core local interactions.
+## 5. Safety and approval behavior
 
-## Reliability and accessibility
+A recognized command is a request, not authorization. Model output, Nodecode Cells, Skills and retrieved web/file content cannot grant permission. The Rust policy service decides allow, deny or approval-required. Approval is bound to the exact operation, target, arguments, request/task/session and expiry.
 
-- Every asynchronous operation has a visible state: queued, running, awaiting approval, succeeded, failed, or cancelled.
-- Side-effecting operations must not be silently retried.
-- Key GUI workflows have keyboard-accessible alternatives; CLI remains available when audio is unavailable.
-- Privacy and permission controls are never voice-only.
-- Errors explain what failed, whether anything changed, and the safe next action.
+Out-of-boundary and high-impact operations require explicit approval. If isolation is unavailable or degraded, host capability execution is disabled. See SECURITY.md.
 
-## Open product questions
+## 6. First-release boundary
 
-- Which GUI workflows are essential for the first usable release?
-- Which Windows actions are included in MVP, and which are excluded?
-- What are default retention periods for audio, transcripts, tool logs, and durable memory?
-- What offline/degraded behavior is required for each provider failure?
-- What accessibility, localization, and notification requirements apply?
+The first usable release must not depend on every planned feature. Initial scope should prioritize:
+- Real Nodecode runtime connectivity through Rust.
+- Text-first CLI.
+- Shared task/event contracts.
+- A deterministic policy and broker boundary.
+- A small safe read-only capability set after isolation is validated.
+- Redacted diagnostics and cancellation.
 
+Wake-word, broad host automation, custom model training, complex self-evolution and nonessential integrations are not prerequisites for this slice.
 
-## Related specifications
+## 7. Reliability and accessibility
 
-- VISION.md describes the long-term product identity and success criteria.
-- UX.md details the voice, desktop, CLI, Persian/English, and accessibility experience.
-- INTEGRATIONS.md defines network and provider boundaries for web, weather, reminders, and developer tools.
-- MEMORY.md and DATA.md define what is stored and how the user controls it.
-- SECURITY.md defines what the assistant is allowed to do and when approval is mandatory.
+- Async work exposes queued, running, awaiting approval, succeeded, failed, cancelled, partial and outcome-unknown states.
+- Non-idempotent operations are never blindly retried.
+- Errors explain what failed and whether state may have changed.
+- Core workflows are keyboard accessible.
+- Color and sound are never the only indicators of approval or microphone state.
+- Persian/English mixed text preserves code, paths, URLs and identifiers.
+
+## 8. Open product questions
+
+- Which minimum set of read-only tools is useful for the first release?
+- Which GUI workflows are essential?
+- Which retention defaults should apply to conversations and transcripts?
+- What are the quality/latency thresholds for Persian and English speech?
+- Which notifications and proactive behaviors are acceptable?
+
+See Issues #6, #9, #17 and the implementation plan.

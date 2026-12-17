@@ -1,108 +1,103 @@
-# Viraz Skills and Controlled Extensibility
+# Viraz Skills and Nodecode Cells
 
-> Status: skill contract proposal. Manifest syntax, runtime, packaging, and sandbox technology are not selected.
+> A Viraz Skill and a Nodecode Cell are different artifacts with different runtimes and authority. Neither is trusted merely because it has a manifest.
 
-## 1. What is a skill?
+## 1. Viraz Skill
 
-A skill is a versioned, reviewable capability package that gives Viraz a reusable workflow. It may combine instructions, typed tool operations, templates, or executable code, but it does not become an independent authority.
+A Viraz Skill is a versioned workflow package describing a reusable task. It may contain instructions, templates, declarative steps and references to registered Viraz capabilities.
 
 Examples:
-- Find a project folder and summarize its README and recent changes.
+- Summarize files under a user-approved project root.
 - Prepare a daily summary from explicitly authorized sources.
-- Run a test command inside a designated development workspace.
-- Organize files in a user-selected sandbox folder.
-- Create a reminder with a user-approved schedule.
+- Create a reminder with a selected schedule.
+- Run a registered test workflow in a designated workspace.
 
-A skill is not a prompt that can execute arbitrary commands. It must declare its identity, inputs, outputs, dependencies, permissions, and execution requirements.
+A Skill is not an unrestricted prompt or a general-purpose shell script. Its capability declarations are requests; Rust policy decides whether each request is allowed.
 
-## 2. Skill manifest
+## 2. Nodecode Cell
 
-Every skill should have a machine-readable manifest with at least:
+A Nodecode Cell is an upstream Nodecode-native extension, typically a Common Lisp/ASDF system, loaded into the Nodecode process. A Viraz-owned Cell may provide thin commands, hooks or glue needed to integrate with Nodecode's extension points.
 
-| Field | Purpose |
+Critical constraints:
+- A Cell runs inside Nodecode and inherits the Nodecode process's authority.
+- A Cell is not a sandbox, container or privilege boundary.
+- A Cell is not a Rust crate or a Viraz Skill.
+- Cells must not own privileged Windows execution, credentials or authorization.
+- Any Cell code is untrusted relative to the host and must remain inside the externally enforced Nodecode isolation boundary.
+
+See SECURITY.md and Issue #22.
+
+## 3. Responsibility split
+
+| Concern | Owner |
 |---|---|
-| Identifier | Stable, namespaced skill ID |
-| Name and description | User-facing identity and purpose |
-| Version | Semantic or otherwise documented version |
-| Manifest schema version | Compatibility of the manifest itself |
-| Entrypoint/type | Declarative workflow or bounded executable entry |
-| Inputs/outputs | Strict schemas and size limits |
-| Required capabilities | Tool IDs and permission scopes |
-| Dependencies | Packages, providers, and minimum versions |
-| Source/provenance | Author, origin, source hash, and license |
-| Trust state | Draft, untrusted, validated, enabled, revoked |
-| Resource limits | Time, memory, CPU, disk, and output bounds |
-| Tests | Validation commands and results |
-| Compatibility | Supported Viraz API and host versions |
+| Agent turns, Nodecode sessions and Nodecode-native runtime | Upstream Nodecode Core |
+| Thin Nodecode hooks/commands | Viraz-owned Nodecode Cells when necessary |
+| User-facing reusable workflows | Viraz Skills |
+| Capability registry and typed schemas | Rust Viraz Host |
+| Permission, approval and audit | Rust Viraz Host |
+| Windows OS operations | Narrow Rust broker/executors |
+| Isolation enforcement | Windows OS boundary, verified by Viraz |
+| Skill/Cell lifecycle UI and provenance | Rust Viraz Host |
 
-A manifest's permission declaration is a request, not a grant. The user and policy system decide whether those capabilities are authorized.
+Do not create a Cell for a capability that belongs in a Rust Windows adapter. Do not put an authorization rule inside a Cell and treat it as enforcement.
 
-## 3. Lifecycle
+## 4. Skill manifest
 
-1. **Draft:** generated or imported; cannot execute.
-2. **Static validation:** manifest, schema, dependencies, license, and source checks.
-3. **Sandbox test:** run tests with no host permissions beyond the test fixture.
-4. **Review:** show source, purpose, permissions, data flows, and test results.
-5. **Enabled:** user explicitly enables the reviewed version within an approved scope.
-6. **Updated:** a new version returns to validation/review; permissions are re-evaluated.
-7. **Disabled:** stops new invocations; in-flight tasks are cancelled or safely completed.
-8. **Revoked:** blocked from execution even if referenced by another skill.
-9. **Rollback:** restore a previously validated version without restoring revoked permissions.
+A Skill manifest should include:
+- Stable namespaced ID, name and purpose.
+- Version and manifest schema version.
+- Inputs/outputs with strict schemas and limits.
+- Workflow steps and registered capability IDs.
+- Requested permission scopes.
+- Dependencies and compatible Viraz API versions.
+- Author/source/provenance, content hash and license.
+- Trust/lifecycle state.
+- Tests and validation report.
+- Resource requirements and network/data-flow declaration.
 
-A skill must not become enabled merely because it was generated, downloaded, or mentioned in conversation.
+The manifest is descriptive and cannot grant permission.
 
-## 4. Execution rules
+## 5. Skill lifecycle
 
-- All tool calls pass through the shared tool gateway and policy service.
-- A skill receives only declared capability handles, not arbitrary host APIs.
-- Filesystem and network grants are separate.
-- A skill cannot launch arbitrary executables unless its specific manifest and policy allow the operation.
-- Resource and output limits are enforced outside skill code.
-- Timeouts and cancellation must be supported.
-- External content and tool results remain untrusted.
-- Skill execution is auditable with version and source reference.
-- A compromised or malformed skill must not affect the core application or another skill's data.
+1. Draft or import; disabled.
+2. Static manifest/schema/dependency/license validation.
+3. Test against fixtures and denied-path cases.
+4. Review source, requested capabilities, data flow and results.
+5. Explicit user enablement for a pinned version and scope.
+6. Update as a new candidate requiring revalidation.
+7. Disable, revoke or roll back without restoring revoked grants.
 
-## 5. Security invariants
+## 6. Cell lifecycle
 
-A skill cannot:
-- Modify the policy engine or approval records.
-- Grant itself or another skill permissions.
-- Disable, edit, or delete security audit controls.
-- Change sandbox enforcement or escape its execution boundary.
-- Read credentials directly.
-- Convert a denied action into an allowed one through another provider.
-- Automatically install or update a different skill with broader access.
-- Promote its own version to trusted or enabled.
+For each Viraz-owned Cell:
+- Pin Nodecode version and Cell API expectations.
+- Keep source in the Viraz Cell directory, separate from Rust crates.
+- Review source, dependencies, hooks and authority.
+- Verify compatibility with a clean supported Nodecode runtime.
+- Require explicit enablement and integrity checks.
+- Disable/revoke/rollback on errors or security findings.
+- Test the Cell under the same externally enforced isolation as Nodecode.
 
-## 6. Dependencies and supply chain
+A Cell permission declaration cannot constrain Common Lisp code by itself.
 
-Dependencies must be pinned or otherwise integrity-verified for a released skill version. License and source provenance are required. Installation should not execute arbitrary post-install scripts outside the sandbox. Vulnerability and integrity checks should be repeatable.
+## 7. Execution rules
 
-## 7. Skill evolution
+- Skills invoke registered typed capabilities only.
+- Every call is validated and authorized by Rust.
+- Cells may call only the narrow integration surface made available within their restricted environment.
+- Filesystem and network permissions are independent.
+- Credentials are brokered and request-scoped; no extension reads arbitrary secret stores.
+- Time, memory, output and concurrency are bounded externally.
+- Untrusted extensions are disabled by default.
+- No extension can edit policy, approvals, isolation configuration or audit.
 
-Viraz may draft a new skill from a user request or a repeated workflow. The generated result is always a candidate. It must include:
-- The problem it solves and examples.
-- Manifest and declared permissions.
-- Source code or declarative steps.
-- Test cases, including denied and malicious-input cases.
-- Expected outputs and failure modes.
-- Resource and network behavior.
-- A review summary.
+## 8. Open questions
 
-The user decides whether to enable it. A skill can improve without modifying model weights.
+- Which Nodecode Cell hooks are stable and necessary?
+- Should Viraz Skills be purely declarative initially?
+- What signing/provenance format is used?
+- How are Cell/Skill dependencies pinned and cached offline?
+- Which workflows belong in the first release?
 
-## 8. Versioning and rollback
-
-Each skill version has immutable source identity, manifest, validation report, and dependency record. Updates are new versions; do not overwrite the only known-good artifact. Rollback restores a previously validated version but does not restore a permission grant that has since been revoked.
-
-## 9. Open questions
-
-- Declarative workflows, executable code, or both?
-- Which language/runtime and package model?
-- Should skills be signed, locally trusted, or both?
-- Which dependency resolver and offline cache?
-- How do nested skills share capability grants safely?
-- Which skill categories belong in the first release?
-
-See Issues #4 and #8.
+See Issues #4, #8, #21 and #22.

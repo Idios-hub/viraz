@@ -1,117 +1,191 @@
 # Viraz Roadmap
 
-> Staged plan, not a date promise or a commitment to a particular technology stack. Exit criteria are evidence-based.
+> Phases are ordered by dependency and evidence, not calendar estimates. A phase is complete only when its exit criteria are demonstrated.
 
-## Phase 0 — Product and specification baseline
+## Phase 0 — Align architecture and specifications
 
-- Define product vision, use cases, non-goals, and three peer interfaces.
-- Document architecture, component boundaries, task lifecycle, trust boundaries, and data flow.
-- Confirm voice behavior: optional wake-word, independent PTT, text fallback, visible capture state.
-- Define sandbox/approval policy and threat model.
-- Create traceability from requirements to focused issues.
+- Record Rust as Viraz Host language.
+- Record the real upstream Nodecode Core as the agent runtime.
+- Define the RPC/process boundary, logical agent independence and Cell/Skill distinction.
+- Define the Nodecode authority risk and security gate.
+- Align requirements and Issue traceability.
 
-**Exit criteria:** no major contradictions; open questions have issues; no unvalidated provider is treated as selected.
+**Exit:** README and specifications agree; no document assumes Nodecode Cells are sandboxed or the runtime has been implemented.
 
-## Phase 1 — Windows feasibility and risk reduction
+## Phase 1 — Nodecode integration feasibility
 
-- PTT, microphone capture, device changes, and global shortcut prototype.
-- Local wake-word prototype with false-accept/false-reject testing.
-- Persian/English STT and TTS comparisons.
-- GUI toolkit comparison and accessibility proof.
-- Local model and embedding benchmarks on target hardware.
-- Sandbox prototype for filesystem/process/network restrictions.
-- Verify packaging, startup, update, and crash recovery constraints.
+- Pin a candidate Nodecode version.
+- Verify Windows prerequisites and supported launch modes.
+- Prototype a Rust supervisor for one long-lived RPC connection.
+- Validate streaming frames, sessions, cancellation, interruption, state reads, shutdown and crash recovery.
+- Ask upstream maintainers about stable API/SDK and Cell compatibility.
+- Measure runtime startup/idle resource cost.
 
-**Exit criteria:** each chosen technology has reproducible evidence; unresolved risks have bounded fallbacks; security boundaries are tested on Windows.
+**Exit:** a Rust POC communicates with real Nodecode for multiple turns and documents compatibility/limitations. No host automation is enabled.
 
-## Phase 2 — Shared application foundation (text-first)
+**Tracking:** #21, with #13 for Windows lifecycle.
 
-- Application API, conversation/session/task model, event envelope, and cancellation.
-- Model gateway and first local provider adapter.
-- Typed tool schemas and deterministic policy/approval service.
-- Tool registry, read-only tools, and redacted structured observability.
-- Initial persistence with migration and deletion semantics.
-- CLI text interaction and automated integration/security tests.
+## Phase 2 — Windows security feasibility
 
-**Exit criteria:** CLI completes a text conversation and safe read-only tool request end-to-end; invalid proposals and denied actions never execute.
+- Threat-model Nodecode eval, Cells, child processes, files, credentials and network.
+- Evaluate external Windows isolation approaches and broker communication.
+- Prove prohibited direct access is blocked.
+- Verify fail-closed behavior on isolation/broker failure.
 
-## Phase 3 — Desktop and controlled voice
+**Exit:** OS-enforced isolation passes real Windows denial-path tests. Otherwise host automation remains deferred.
 
-- Desktop shell with conversation, activity, settings, approvals, and privacy controls.
-- PTT capture and STT adapter; wake-word is not required for the first voice slice.
-- Optional TTS, output interruption, and audio-device handling.
-- Persian/English UX and RTL/LTR tests.
-- User-controlled memory and knowledge retrieval.
+**Tracking:** #4, #22.
 
-**Exit criteria:** PTT and text are usable; disabling audio does not disable the product; user can inspect memory and approvals.
+## Phase 3 — Rust application foundation and CLI
 
-## Phase 4 — Sandboxed capabilities and skills
+- Create the minimal Rust workspace.
+- Define app/session/task/event contracts and versioning.
+- Integrate the Nodecode bridge.
+- Implement CLI conversation, streaming, cancellation and diagnostics.
 
-- Filesystem and process executors inside a verified sandbox.
-- Selected read-only Windows adapters.
-- Skill manifest, registry, validation, lifecycle, enablement, revoke, and rollback.
-- Web search and other integrations through scoped providers.
-- Reminders and notifications if lifecycle and policy are validated.
-- Exact approvals for out-of-sandbox and high-impact actions.
+**Exit:** text conversation works through real Nodecode, with process failures handled and no mock runtime.
 
-**Exit criteria:** security suite demonstrates allowed and denied behavior on Windows; skills cannot alter enforcement; external data flows are visible.
+**Tracking:** #10, #13, #21.
 
-## Phase 5 — Wake-word and broader automation
+## Phase 4 — Policy, approvals and safe broker
 
-- Optional local wake-word mode with configurable phrase set.
-- False activation, missed wake, echo, noise, and duplicate-trigger safeguards.
-- Reviewed OS actions such as launch, settings, reboot, and shutdown.
-- Richer web, developer, and productivity integrations.
+- Define typed capabilities and schemas.
+- Implement deterministic policy, approval and action fingerprints.
+- Add authenticated broker IPC and bounded executors.
+- Add audit, idempotency, cancellation and partial-outcome handling.
 
-**Exit criteria:** wake monitoring is visibly controlled; PTT-only behavior remains intact; consequential actions require approval; side effects are not duplicated.
+**Exit:** a harmless read-only capability completes end-to-end; invalid, denied and unapproved proposals never execute.
 
-## Phase 6 — Controlled evolution
+**Tracking:** #4, #9, #10, #12, #22.
 
-- Experience collection with consent and redaction.
-- Memory correction and provenance workflows.
-- Skill drafting and validation pipeline.
-- Dataset curation and evaluation harness.
-- Optional model candidate training, regression, promotion, and rollback.
+## Phase 5 — Data and memory foundation
 
-**Exit criteria:** memory, skills, datasets, and model weights are distinct; candidate changes are measurable and reversible; no automated self-promotion.
+- Choose storage after Windows comparison.
+- Implement settings, task state, category-separated history and user-approved memory.
+- Add retention, inspect/correct/delete/export and migrations.
+- Add backup, restore preview, integrity and recovery.
 
-## Phase 7 — Packaging and release hardening
+**Exit:** data lifecycle and migration/recovery tests pass.
 
-- Installer, update verification, rollback, startup preferences, crash recovery, diagnostics, migration, and clean uninstall.
-- Accessibility, localization, offline mode, resource use, and performance.
-- Compatibility matrix and documented support boundaries.
+**Tracking:** #7, #11, #20.
 
-**Exit criteria:** repeatable install/update/rollback on a documented Windows environment; data is preserved or deliberately removed according to user choice.
+## Phase 6 — Hybrid model and resource validation
 
-## Current issue map
+- Define Nodecode/host provider ownership.
+- Benchmark supported local models and embeddings on target hardware.
+- Define concurrency, model loading and low-memory behavior.
+- Evaluate optional small auxiliary models.
+- Defer custom training without evidence.
+
+**Exit:** measured default/fallback model strategy and resource budgets.
+
+**Tracking:** #5, #12, #18, #21.
+
+## Phase 7 — Windows read-only tools
+
+- Add bounded system information, process inspection, approved app discovery and scoped file search/read.
+- Validate isolation and broker scopes for every executor.
+- Add denied-path and audit tests.
+
+**Exit:** useful read-only tasks work under the verified boundary.
+
+**Tracking:** #4, #9, #10, #12, #22.
+
+## Phase 8 — Voice
+
+- Implement explicit PTT capture.
+- Benchmark and add Persian/English STT.
+- Add optional TTS and interruption/device management.
+- Add local wake-word only after PTT reliability.
+
+**Exit:** PTT-only zero-capture-before-activation test passes; speech failures do not cause duplicate side effects.
+
+**Tracking:** #1, #2, #3, #12.
+
+## Phase 9 — Desktop
+
+- Compare GUI framework options.
+- Implement conversation, activity, approvals, settings, providers, memory and Skills.
+- Validate RTL/LTR, accessibility, keyboard use and task state.
+
+**Exit:** desktop uses the same Rust services and policy as CLI, with no bypass.
+
+**Tracking:** #6, #17.
+
+## Phase 10 — Skills, Cells and integrations
+
+- Add a minimal Viraz Cell only where Nodecode-native hooks are needed.
+- Add declarative/reviewable Viraz Skills through registered capability calls.
+- Add selected web, reminder and external providers.
+- Test prompt injection, revoked access, compatibility and rollback.
+
+**Exit:** no extension has ambient host authority; provider data flows are visible and consented.
+
+**Tracking:** #8, #15, #16, #18, #21, #22.
+
+## Phase 11 — Wake-word and broader automation
+
+- Add optional local wake-word and false-trigger protection.
+- Add reviewed side-effecting Windows operations with exact approvals.
+- Expand capability catalog only after risk-specific tests.
+
+**Exit:** PTT remains independent; high-impact actions require approval; direct access is blocked; duplicate operations are prevented.
+
+**Tracking:** #1, #4, #9, #12, #22.
+
+## Phase 12 — Packaging and release
+
+- Define Nodecode/SBCL provisioning and version pinning.
+- Build Windows installer, update, rollback, crash recovery and uninstall.
+- Validate clean/offline install, upgrade, failed upgrade and data migration.
+- Publish supported hardware/provider compatibility.
+
+**Exit:** repeatable install/update/rollback; data and permissions survive according to explicit user choice.
+
+**Tracking:** #13, #20, #21.
+
+## Phase 13 — Controlled evolution
+
+- Add consented experience capture, redaction and dataset curation.
+- Improve memory review and Skill drafting.
+- Evaluate candidate models and versioned rollbacks.
+- Keep memory, Skills/Cells, datasets and weights separate.
+
+**Exit:** no silent training or self-promotion; all candidates have reproducible evaluation and rollback.
+
+**Tracking:** #5, #7, #8, #12, #20.
+
+## Critical dependencies
+
+- Phase 1 and 2 can run in parallel, but neither enables host automation.
+- Phase 3 can deliver text-only conversation before the security proof, provided no host capabilities are exposed.
+- Phase 4 and 7 are blocked on Phase 2 security evidence.
+- GUI and voice must reuse the application API and broker, never build their own policy.
+- Custom model training, wake-word and broad automation are not first-milestone requirements.
+
+## Issue map
 
 | Issue | Area |
 |---|---|
-| #1 | Windows audio capture, wake-word, and PTT |
-| #2 | Persian/English STT benchmark |
-| #3 | TTS contract and benchmark |
-| #4 | Windows sandbox and threat model |
-| #5 | Local model benchmark and custom-model scope |
-| #6 | Desktop GUI and interaction design |
-| #7 | Memory, transcript, and activity privacy |
-| #8 | Skill manifest and trust lifecycle |
-| #9 | Windows tools and MVP release boundary |
-| #10 | Shared application API and orchestration contracts |
+| #1 | Windows audio capture, PTT and wake-word |
+| #2 | Persian/English STT evaluation |
+| #3 | TTS interface and evaluation |
+| #4 | Windows security and sandbox validation |
+| #5 | Hybrid local model/resource benchmarks |
+| #6 | Desktop GUI |
+| #7 | Memory/privacy lifecycle |
+| #8 | Viraz Skills and Nodecode Cell lifecycle |
+| #9 | Windows capability and MVP boundary |
+| #10 | Rust application contracts and orchestration |
 | #11 | Storage and knowledge index |
-| #12 | Tests, evaluation, and observability |
-| #13 | Windows packaging and application lifecycle |
-| #15 | Safe web search and browsing |
-| #16 | Reminders, schedules, and notifications |
-| #17 | Localization and accessibility |
-| #18 | Provider integration and credential lifecycle |
-| #20 | Backup, export/import, and recovery |
+| #12 | Tests, evaluation and observability |
+| #13 | Windows packaging and runtime lifecycle |
+| #15 | Web retrieval and untrusted content |
+| #16 | Reminders and scheduling |
+| #17 | Persian/English UX and accessibility |
+| #18 | Provider and credential boundaries |
+| #20 | Backup, export/import and recovery |
+| #21 | Real Nodecode Core integration |
+| #22 | Nodecode isolation and Rust broker boundary |
 
-Issue #14 is a closed duplicate of #13.
-
-## Dependency guidance
-
-- Do not implement high-risk Windows actions before #4 and #9 have testable acceptance evidence.
-- Do not commit to a voice provider before #1–#3 have a working Windows prototype or documented blocker.
-- Do not let GUI and CLI build separate permission logic; #10 is a prerequisite.
-- Do not promote persistent memory or model learning before #7, #11, and #12 establish data lifecycle and evaluation.
-- Do not enable generated skills before #4 and #8 demonstrate isolation and validation.
+#14 is a closed duplicate of #13; #19 is a closed duplicate of #20.

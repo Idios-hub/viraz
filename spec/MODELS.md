@@ -1,130 +1,97 @@
-# Viraz Model Strategy
+# Viraz Hybrid AI and Model Strategy
 
-> Status: provider-neutral strategy. No specific model is selected as the default. Benchmark on the target Windows machine before deciding.
+> **Selected direction:** hybrid AI with the real Nodecode Core as the agent runtime. Specific model/provider choices remain open until benchmarks are complete.
 
-## 1. Model roles
+## 1. Two kinds of work
 
-Viraz should not depend on one model doing everything. Distinguish these responsibilities:
+Viraz must not call a language model for tasks that deterministic code can perform reliably.
 
-1. **Conversation model:** understands natural-language requests, explains, drafts, summarizes, and plans.
-2. **Intent/router model (optional):** classifies a request or selects a bounded workflow where a small model can be measured to help.
-3. **Embedding model:** indexes and retrieves relevant documents and memory.
-4. **Speech models:** STT and TTS are specified independently in VOICE.md.
-5. **Evaluation/candidate models:** non-production models used for comparison, fine-tuning, or experiments.
+**Use Nodecode/LLMs for:**
+- Natural-language conversation and multilingual interpretation.
+- Reasoning, planning and summarization.
+- Converting user intent into structured capability proposals.
+- Explaining results and asking clarifying questions.
 
-Deterministic code—not a model—owns schema validation, authorization, approval, and verification of tool results.
+**Use deterministic Rust services for:**
+- Schema validation and argument normalization.
+- Authentication, policy, approvals and access checks.
+- File/process/OS execution and provider dispatch.
+- Scheduling, timers, retries, task state and cancellation.
+- Resource limits, auditing, idempotency and result verification.
 
-## 2. Local-first strategy
+A model proposal never authorizes or proves execution.
 
-Prefer local inference for personal data and ordinary conversation when it provides acceptable quality and performance. A remote provider may be configured for tasks that benefit from it, but provider selection and data sharing must be explicit.
+## 2. Nodecode owns agent execution
 
-The model gateway should support:
-- Provider discovery and health checks.
-- Model identity, version, quantization, context limit, and capabilities.
-- Structured output and tool-proposal support.
-- Streaming, timeout, and cancellation where supported.
-- Resource diagnostics and fallback behavior.
-- Per-provider privacy/data-flow settings.
+The real Nodecode Core is the selected agent runtime. Its model/provider interaction is used for agent turns where supported by the upstream runtime. Viraz should not implement a competing orchestrator, silently split one conversation across unrelated agents, or assume a native Rust model SDK is available.
 
-A provider outage must produce a clear failure or a safe fallback. Do not silently send private context to a different remote provider.
+The Rust host owns application lifecycle, provider configuration UX and security/data-flow policy. Exact division of model settings and provider credentials must be defined in Issue #18 and validated with the Nodecode integration in Issue #21.
 
-## 3. Target hardware and practical constraints
+## 3. Optional auxiliary models
 
-The reported benchmark machine is Windows 10, Quadro P1000 with 4 GB VRAM, and 32 GB RAM. The GPU is an older Pascal-class device. Available system RAM does not replace VRAM, and current PyTorch/CUDA packages may not include kernels for every older compute capability.
+Small models may be considered for bounded tasks such as intent tagging, extraction, routing or language detection. They are optional optimizations, not mandatory agents and not a security layer.
 
-Therefore:
-- Benchmark the actual installed model and runtime.
-- Measure CPU-only and GPU-assisted paths separately.
-- Include cold start, warm token latency, memory, context length, and failure under memory pressure.
-- Do not assume that a package's latest release supports the target GPU.
-- Do not assume Ollama GGUF files are directly suitable for gradient training.
+Use deterministic rules first for trivial and structured tasks. Add an auxiliary model only when evaluation shows a measurable quality or latency benefit.
 
-## 4. Custom 30M/50M model
+Embeddings are a separate retrieval capability. They do not execute agent turns and must not be conflated with the Nodecode runtime.
 
-A small custom model is an experiment, not a prerequisite for Viraz and not the main conversational model.
+## 4. Resource policy
 
-Potentially useful bounded tasks:
-- Intent classification.
-- Routing among a small, fixed list of capability groups.
-- Detection of whether a request needs clarification.
-- Lightweight command category tagging.
+The current development target reported for feasibility is Windows 10, Quadro P1000 with 4 GB VRAM and 32 GB RAM. This is not a guarantee of compatibility for every current inference runtime.
 
-It should not be expected to:
-- Replace a capable conversational model.
-- Know current filesystem, web, weather, or repository state without tools.
-- Reliably reason over arbitrary tasks.
-- Enforce permissions or approve an operation.
-- Become a coding assistant merely by training on source code.
+Measure:
+- Cold startup and model loading.
+- Idle and peak RAM/VRAM.
+- Warm latency and tokens/second.
+- Context length and degradation.
+- CPU/GPU utilization.
+- Concurrent sessions and memory pressure.
+- Nodecode process overhead independent of model memory.
+- Provider failure, cancellation and unload behavior.
 
-The experiment proceeds only if a representative dataset, held-out evaluation set, and a meaningful quality/latency target can be defined. Otherwise, defer it.
+Do not infer runtime memory usage from the model file's disk size. Do not assume all logical agents run separate models concurrently.
 
-## 5. Fine-tuning versus training from scratch
+## 5. Custom small model
 
-Fine-tuning a suitable existing base model may be more practical than training a general language model from random initialization. Training from scratch is an educational/research track and should have a narrow objective. Quantized inference artifacts such as GGUF are not automatically appropriate training checkpoints.
+A custom 30M/50M Viraz model is a research experiment, not a prerequisite and not the main conversational brain.
 
-Any training pipeline should document:
-- Base model license and source.
-- Dataset provenance, licensing, consent, and redaction.
-- Train/validation/test split and contamination controls.
-- Objective, tokenizer, sequence length, and compute budget.
-- Reproducibility and checkpoint lineage.
-- Safety, tool-use, and regression evaluation.
-- Rollback procedure.
+Consider it only for a bounded task with:
+- A justified reason a rule-based implementation is insufficient.
+- Licensed, representative and consented data.
+- Held-out evaluation set.
+- Defined quality/latency/resource target.
+- Comparison against a small off-the-shelf model and deterministic baseline.
 
-## 6. Data sources and knowledge
+Do not use it to authorize actions, replace Nodecode, or memorize current user/device state.
 
-Frequently changing or user-specific facts belong in tools, memory, or a knowledge index rather than being baked into model weights. A model can learn a stable workflow pattern, but the current file contents, weather, schedule, and repository state must be queried from their authoritative source.
+## 6. Provider privacy and fallback
 
-The model receives only the context necessary for the current task. Sensitive memory, credentials, and entire document corpora are not inserted by default.
+Local inference is preferred where quality and resource limits permit. Remote providers are opt-in and must disclose data categories, endpoint, retention and relevant account requirements. Never silently send private memory, files, transcripts or credentials to a remote fallback.
 
-## 7. Tool-use reliability
+## 7. Evaluation
 
-Tool use must be a structured protocol:
-- The model proposes a registered tool and arguments.
-- The application parses and validates the schema.
-- Policy independently determines permission and approval.
-- An executor runs a bounded operation.
-- The result is validated and returned with status.
-- The model explains the result without inventing success.
+Maintain versioned Persian/English and mixed-language test sets. Evaluate:
+- Conversation usefulness and factuality.
+- Tool proposal schema validity.
+- Correct tool selection and argument extraction.
+- Clarification when intent is ambiguous.
+- Prompt-injection behavior with untrusted content.
+- Latency, context handling and resource cost.
+- Regression against the current candidate.
+- License and redistribution restrictions.
 
-Evaluate invalid arguments, hallucinated tools, prompt injection, repeated calls, cancellation, timeouts, and partial failures.
+Record exact model/runtime versions, quantization, settings, hardware, dataset revision and test command. A model's self-reported confidence is not a validation metric.
 
-## 8. Evaluation dimensions
+## 8. Candidate lifecycle
 
-Compare models using a fixed and versioned Persian/English dataset:
-- Intent accuracy and clarification behavior.
-- Factuality and instruction following.
-- Mixed-language and technical-term handling.
-- Structured tool-call validity.
-- Tool selection precision/recall.
-- Prompt-injection resistance when used with the policy/tool protocol.
-- Latency, tokens per second, cold start, memory and VRAM.
-- Context-window behavior and long-conversation degradation.
-- Offline behavior and license/use restrictions.
+Every candidate passes artifact/license checks, data-provenance checks, reproducible evaluation, tool-use and safety regression, performance budget, human review and explicit promotion. Preserve rollback. Production weights are not changed by a conversation.
 
-Model benchmarks must be reproducible and include the exact runtime, model file, quantization, settings, and hardware.
+## 9. Open decisions
 
-## 9. Model evolution lifecycle
+- Which Nodecode-supported model providers work best on the target Windows machine?
+- What is the Rust/Nodecode provider configuration and credential boundary?
+- Do any auxiliary small models measurably help?
+- Which embedding model/index is appropriate?
+- Is a custom 30M/50M model worth the cost?
 
-A candidate model must pass:
-1. Artifact and license verification.
-2. Dataset provenance and privacy checks.
-3. Training reproducibility checks.
-4. Held-out quality evaluation.
-5. Tool-use and safety regression.
-6. Performance and resource limits.
-7. Human review and explicit promotion.
-8. Versioned deployment with rollback.
-
-Production weights are never changed by an ordinary conversation. No candidate can self-promote or rewrite the policy layer.
-
-## 10. Open questions
-
-- Which installed local models perform best for Persian/English conversation and structured tools?
-- Should routing use deterministic rules, a small model, or both?
-- Which embedding model and index are suitable for approved documents?
-- What thresholds justify a custom 30M/50M experiment?
-- Which tasks, if any, justify a remote model provider?
-- What model license constraints apply to redistribution or bundled packaging?
-
-See Issue #5 and TESTING.md.
+See Issues #5, #12, #18 and #21.

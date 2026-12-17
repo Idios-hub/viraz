@@ -1,75 +1,65 @@
-# Voice and Audio Specification
+# Viraz Voice and Audio Specification
 
-> Status: interaction policy agreed; provider and implementation choices remain open.
+> Voice is a Rust-hosted interface. Nodecode is the agent runtime; it does not own microphone capture or receive ambient audio by default.
 
-## 1. Interaction modes
+## 1. Ownership
 
-### Wake-word mode — optional continuous monitoring
+Rust owns audio device permissions, capture/output lifecycle, PTT, wake-word coordination, audio buffering, STT/TTS adapter calls and user-visible microphone state. After STT, Rust submits only the transcript and minimum task context required for a Nodecode turn.
 
-- The user explicitly enables or disables wake-word monitoring.
-- Initial configurable phrase examples: Hey Viraz, Hello Viraz, and Viraz.
-- Optional user-configured aliases may include Jarvis or Jarviz; these are aliases, not separate product identities.
-- After detection, Viraz captures the following command, transcribes it, and returns to idle/wake-monitoring state.
-- UI distinguishes wake-word monitoring from active command recording.
-- Continuous raw audio is never streamed to a remote service by default. Prefer local wake-word detection.
+Nodecode, Cells and Skills do not receive direct microphone authority. No provider receives audio remotely unless the user explicitly configures and enables that data flow.
 
-### Push-to-talk — independent of wake-word mode
+## 2. Interaction modes
 
-- PTT is activated only by an explicit configured keyboard shortcut or desktop microphone button.
-- PTT remains available when continuous wake-word monitoring is disabled.
-- In PTT-only mode, the microphone does not capture audio before explicit user action.
-- First prototype should support clear hold-to-talk behavior; toggle-to-talk may follow interaction testing.
-- Key release/stop ends capture; cancellation discards the pending utterance according to privacy policy.
-- PTT must not implicitly enable wake-word monitoring.
+### Optional wake-word
+- Explicit opt-in and immediate mute/disable control.
+- Initial configurable examples: Hey Viraz, Hello Viraz, Viraz.
+- Aliases such as Jarvis/Jarviz are routing cues, not authentication.
+- Prefer local wake detection; verify false accepts/rejects and resource use.
 
-### Text mode
+### Push-to-talk
+- Configurable keyboard shortcut and desktop button.
+- Works when wake monitoring is disabled.
+- In PTT-only mode, no capture before explicit activation.
+- First prototype uses clear hold-to-talk behavior; toggle may follow tests.
+- Stop/release ends capture; cancel discards the pending utterance under retention policy.
 
-GUI and CLI text input remain functional regardless of microphone permissions, wake-word settings, or audio provider availability.
-
-## 2. Addressed natural-language commands
-
-Examples: “Viraz, reboot the system” and “Jarviz, please restart Windows”. The configured assistant name/alias is a conversational routing cue, not a security credential. The request passes through intent validation, typed tool schemas, and the same authorization policy as typed input.
-
-Reboot, shutdown, deletion, and other high-impact actions require explicit confirmation. A correctly transcribed command is not proof of intent or authorization.
+### Text fallback
+CLI and desktop text remain usable when microphone permission or audio providers are unavailable.
 
 ## 3. Audio state machine
 
-States: DISABLED, WAKE_MONITORING, PTT_IDLE, COMMAND_CAPTURE, TRANSCRIBING, UNDERSTANDING, POLICY_CHECK, AWAIT_APPROVAL, EXECUTING, CANCELLED, and ERROR.
+States: DISABLED, WAKE_MONITORING, PTT_IDLE, COMMAND_CAPTURE, TRANSCRIBING, NODECODE_PROCESSING, POLICY_CHECK, AWAIT_APPROVAL, EXECUTING, SPEAKING, CANCELLED and ERROR.
 
-Wake-word path: user enables monitoring -> WAKE_MONITORING -> phrase detected -> COMMAND_CAPTURE -> TRANSCRIBING -> UNDERSTANDING -> POLICY_CHECK -> approval or execution -> return to monitoring.
+The UI must distinguish wake monitoring from active recording and Nodecode processing from actual host execution.
 
-PTT path: PTT_IDLE -> explicit key/button action -> COMMAND_CAPTURE -> stop/release -> TRANSCRIBING -> UNDERSTANDING -> POLICY_CHECK. Without explicit activation, no microphone capture occurs.
+## 4. Pipeline
 
-Error, mute, device removal, provider failure, and cancellation return to a safe idle/disabled state.
+Microphone → Rust capture → optional local wake detector or explicit PTT → STT provider → transcript validation/metadata → Rust application task → Nodecode turn → Rust policy/broker if a capability is proposed → response → optional TTS → audio output.
 
-## 4. Audio pipeline and ownership
+A transcript is untrusted input. It follows the same policy as typed input. A recognized high-impact command still requires exact approval.
 
-Host microphone capture -> optional local wake-word detector -> command capture (wake follow-up or explicit PTT) -> STT provider -> transcript/confidence metadata -> orchestrator -> schema validation -> policy/approval -> tool or response -> optional TTS -> host audio output.
+## 5. Privacy and reliability
 
-Capture, wake-word detection, STT, and TTS are independent interfaces. STT does not own microphone permissions; TTS does not perform recognition. Host application owns device selection, capture lifecycle, audio output, and OS permission handling.
+- Recommended initial default: wake-word off; PTT available after permission.
+- No raw audio retention by default.
+- No remote audio transmission by default.
+- Show mic, mute, monitoring, recording and processing states.
+- Support device removal, timeout, silence, cancellation, interruption and provider failure.
+- Never repeat a side effect solely because STT, Nodecode or TTS failed.
+- Distinguish transcribed, proposed, approved and executed states.
 
-## 5. Privacy and reliability requirements
+## 6. Provider evaluation
 
-- Recommended first-run default (proposed, not final): PTT-only; wake-word monitoring is opt-in. The onboarding flow and default shortcut still require discussion.
-- Disabling wake-word monitoring does not disable PTT or text interaction.
-- Raw audio is not persisted by default. Diagnostics/retention require explicit opt-in, scope, and deletion controls.
-- No online audio transmission unless the user explicitly configures/enables the provider after disclosure.
-- Show microphone, mute, wake-monitoring, active-recording, and processing states distinctly.
-- Support cancellation, timeout, silence detection, interruption, noise, false wake, duplicate triggers, device removal, and STT/TTS failure.
-- Never silently repeat a side-effecting operation after audio/provider failure.
-- Distinguish heard/transcribed, awaiting approval, and executed.
+Capture, wake-word, STT and TTS are independent replaceable contracts. Compare at least two viable candidates where possible. Measure Persian/English and code-switched WER/CER, cold/warm latency, CPU/RAM/GPU, offline capability, licensing, noise and device behavior.
 
-## 6. Provider strategy and evaluation
-
-Define replaceable contracts for audio capture, wake-word detection, STT, and TTS. Hex is a candidate STT integration only; it is not a selected dependency. Verify current Windows support, packaging, Persian/English quality, resource use, and lifecycle before adoption.
-
-Benchmark at least two viable candidates where possible using consented Persian/English samples. Measure WER/CER, cold/warm latency, CPU/RAM/GPU/VRAM use, offline behavior, mixed-language commands, names, accents, noise, false accepts, and false rejects.
+Hex is only a candidate, not a selected dependency. All provider claims must be revalidated against current Windows support.
 
 ## 7. Open questions
 
-- Which wake-word engine and phrase/alias customization model?
-- Should wake-word detection be strictly offline? (Preferred default.)
-- Hold-to-talk only, toggle-to-talk, or both?
-- Audio device selection, echo cancellation, and noise suppression requirements?
-- Voice response defaults, voice selection, interruption, and output device?
-- Measurable Persian/English quality and latency thresholds?
+- Which audio capture API and global shortcut approach?
+- Which local wake detector and phrase model?
+- Hold-to-talk only or optional toggle?
+- Which Persian/English STT and TTS candidates?
+- What are acceptable latency/quality targets?
+
+See Issues #1, #2, #3 and #12.

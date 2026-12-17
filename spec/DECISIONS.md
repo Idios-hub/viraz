@@ -1,70 +1,75 @@
-# Architecture Decision Log
+# Viraz Architecture Decision Log
 
-> **Decision status is not implementation status.** Accepted means the direction is agreed for specification work; Proposed means a recommended starting point; Open means evidence or a user decision is still required; Validated requires a reproducible proof on the target environment.
+> **Status matters:** accepted direction is not proof of implementation. Validated requires reproducible evidence on the supported Windows environment.
 
-## Accepted decisions
+## Accepted architecture and product direction
 
-| ID | Decision | Rationale / constraints |
+| ID | Decision | Rationale / consequence |
 |---|---|---|
-| D-001 | Product name is Viraz. | Canonical assistant and repository identity. |
-| D-002 | Persian and English are first-class languages. | Mixed-language and technical vocabulary are in scope. |
-| D-003 | Provide voice assistant, desktop GUI, and CLI. | Three peer interfaces; shared services and policy. |
-| D-004 | Support optional configurable wake phrases. | Examples: Hey Viraz, Hello Viraz, Viraz; user may configure Jarvis/Jarviz aliases. |
-| D-005 | Support PTT through a configurable keyboard shortcut and desktop button. | Explicit user-initiated capture. |
-| D-006 | Turning off continuous wake-word listening must not disable PTT or text. | PTT-only mode captures no audio before explicit activation. |
-| D-007 | Broader autonomy is allowed only inside a constrained, verified sandbox. | Scope and resource limits are explicit; sandbox must be validated on Windows. |
-| D-008 | Every out-of-sandbox operation requires explicit approval. | Approval is exact-scope; no interface is a bypass. |
-| D-009 | Voice recognition, wake phrase, transcript, or model output is not authorization. | High-impact actions require explicit confirmation. |
-| D-010 | Keep model, STT, TTS, wake-word, storage, and tool providers replaceable. | No vendor lock-in before comparative evidence. |
-| D-011 | Raw audio is not retained by default. | Diagnostics/retention need explicit opt-in and controls. |
-| D-012 | Agent, model, and generated skills cannot weaken policy, sandbox, or audit. | Trust enforcement remains outside generated code. |
-| D-013 | Memory, skill evolution, data curation, and model evolution are separate workflows. | Prevent accidental weight changes and unreviewed learning. |
+| D-001 | Product name is Viraz. | Canonical product and repository identity. |
+| D-002 | Persian and English are first-class. | Mixed-language and technical vocabulary are in scope. |
+| D-003 | Voice, desktop and CLI are peer interfaces. | One assistant; shared services and policy. |
+| D-004 | Wake-word monitoring is optional and configurable. | Phrases/aliases are user-controlled, not authentication. |
+| D-005 | PTT works independently of wake-word mode. | PTT-only mode captures nothing before explicit activation. |
+| D-006 | Raw audio is not retained or remotely transmitted by default. | Privacy baseline. |
+| D-007 | Rust is the primary implementation language for the Viraz Host. | Owns product lifecycle, interfaces, deterministic services, policy, broker and Windows integration. |
+| D-008 | Viraz uses the real upstream Nodecode Core as its agent runtime. | Do not copy, fork or reimplement the Nodecode agent loop. |
+| D-009 | Nodecode remains an independently managed runtime process. | Rust supervises and communicates with it through a defined boundary. |
+| D-010 | A long-lived Nodecode RPC connection is the initial integration direction. | Avoid per-prompt process spawn; validate supported API/version behavior in Issue #21. |
+| D-011 | Nodecode Cells are thin Nodecode-native extensions only. | Cells run inside Nodecode and inherit its authority; they are not sandboxed plugins. |
+| D-012 | Viraz uses a hybrid AI strategy. | LLMs reason and produce language; deterministic Rust code validates, authorizes, schedules and executes. |
+| D-013 | Logical agent independence is the initial model. | Separate roles/context/sessions first; separate processes only with measured need. |
+| D-014 | All host operations go through Rust policy and a narrow broker. | Nodecode and model output never grant authority. |
+| D-015 | Host automation remains disabled until external Windows isolation is verified. | Nodecode has no built-in sandbox; process separation alone is insufficient. |
+| D-016 | No model, transcript, wake phrase, Cell or Skill can approve its own action. | Approval and enforcement remain outside generated/reasoning code. |
+| D-017 | Memory, Skills/Cells, datasets and model weights have separate lifecycles. | Prevent silent learning and self-promotion. |
 
-## Proposed defaults (not yet final)
+## Validation required before implementation commitments
 
-| ID | Proposal | Why it is proposed | What must be discussed/validated |
+| ID | Direction | Required evidence | Tracking |
 |---|---|---|---|
-| P-001 | First-run voice mode is wake-word OFF and PTT available after microphone permission. | Strong privacy default while retaining convenient voice interaction. | Onboarding wording, default shortcut, OS permission behavior. |
-| P-002 | Wake-word detection runs locally. | Avoid continuously transmitting ambient audio. | Windows-compatible engine, false-accept rate, CPU/RAM use, licensing. |
-| P-003 | Durable memory writes are visible and user-controllable; sensitive facts are not silently retained. | Keeps personal context inspectable and correctable. | Which low-risk preferences may be remembered automatically. |
-| P-004 | Local inference is the default preference; remote providers are opt-in per provider and data flow. | Reduces unexpected data egress. | Provider setup and per-request routing UX. |
-| P-005 | Begin with a text-first vertical slice, then PTT, then wake-word and host automation. | Validates core contracts before always-on or high-risk capability. | MVP sequence and priority. |
+| V-001 | Rust-to-Nodecode RPC bridge | Real Rust POC, one long-lived session, streaming, cancel, restart, protocol compatibility | #21 |
+| V-002 | Windows Nodecode isolation | OS-enforced boundary, prohibited direct access denied, broker-only capability route | #4, #22 |
+| V-003 | Nodecode installation/distribution | Windows prerequisites, provenance, version pinning, licensing and rollback | #13, #21 |
+| V-004 | Local model strategy | Persian/English tool-use benchmark and measured RAM/VRAM/latency | #5, #12 |
+| V-005 | Persistent storage | Windows comparison, migration, encryption and recovery tests | #11, #20 |
+| V-006 | GUI toolkit | Accessibility, resource use, packaging and integration proof | #6, #17 |
+| V-007 | Voice providers | PTT/STT/TTS/wake compatibility and measured quality | #1, #2, #3 |
+| V-008 | Windows sandbox mechanism | Threat model, practical communication path and fail-closed tests | #4, #22 |
 
-## Open decisions
+## Proposed defaults
 
-| ID | Question | Evidence / next step |
+| ID | Proposal | Validation still needed |
 |---|---|---|
-| O-001 | Which GUI toolkit and desktop architecture? | Windows 10 support, accessibility, packaging, resource use, maintainability. |
-| O-002 | Which wake-word engine and default phrase set? | Persian/English false accepts, false rejects, noise, CPU use. |
-| O-003 | Which audio capture/output API? | Windows permission, global shortcuts, devices, echo, interruption. |
-| O-004 | Which STT provider(s), including Hex viability? | Current Windows support and Persian/English WER/CER, latency, memory. |
-| O-005 | Which TTS provider and voice options? | Persian/English quality, offline support, latency, licensing. |
-| O-006 | Which local LLM(s), embedding model, and routing strategy? | Reproducible benchmark on reported Quadro P1000 4 GB / 32 GB RAM. |
-| O-007 | Is a custom 30M/50M model useful, and for which bounded task? | Dataset, evaluation set, success threshold, cost; never a prerequisite. |
-| O-008 | Which Windows sandbox/isolation mechanism is viable? | Filesystem/process/network boundary prototype and fail-closed tests. |
-| O-009 | What are retention defaults for conversations, transcripts, memory, and audit? | Data classification, review/export/deletion, backup. |
-| O-010 | Which Windows actions belong in the MVP? | Capability catalog, risk tiers, permission matrix, acceptance tests. |
-| O-011 | Which storage and search/index technology? | Durability, encryption, portability, backup, migration, performance. |
-| O-012 | How are skills authored, reviewed, versioned, enabled, revoked, and rolled back? | Manifest schema, trust lifecycle, sandbox execution. |
-| O-013 | What packaging, update, startup, crash recovery, and uninstall model? | Windows deployment prototype. |
-| O-014 | What is the default voice response behavior? | TTS defaults, voice, interruption, output device. |
-| O-015 | What are exact PTT semantics? | Hold-to-talk, toggle-to-talk, shortcut conflicts, key release, timeout. |
-| O-016 | Which web search/browsing provider and network policy? | Data flow, prompt-injection containment, offline behavior; Issue #15. |
-| O-017 | How do reminders and scheduled tasks behave? | Time zone, recurrence, missed schedule, notifications, persistence; Issue #16. |
-| O-018 | What are multilingual UI and accessibility requirements? | Persian RTL, English LTR, mixed scripts, keyboard/screen-reader tests; Issue #17. |
-| O-019 | What provider credential and secret-handling model is acceptable? | Windows credential storage, scopes, redaction, revocation; Issue #18. |
-| O-020 | What backup/export/import and recovery guarantees are required? | Portability, encryption, restore, deletion semantics; Issue #20. |
+| P-001 | First-run voice state is wake-word OFF, with PTT available after permission. | Onboarding, shortcut and OS permission behavior. |
+| P-002 | Wake-word detection is local. | Windows engine, false-accept rate, CPU/RAM, licensing. |
+| P-003 | Local model providers are preferred; remote providers are explicit opt-in. | Data-flow and user experience. |
+| P-004 | Keep one Nodecode organism with multiple logical sessions initially. | Confirm upstream session model and measure resource use. |
+| P-005 | Begin text-first; add read-only capabilities after isolation; then PTT; later GUI/wake-word and broader automation. | Release sequencing. |
+| P-006 | Use Nodecode Cells only where native extension points are necessary. | Exact Cell API and stable compatibility contract. |
+
+## Open technology decisions
+
+- Which Windows OS isolation approach is usable and strong enough for Nodecode and Cells?
+- Does Nodecode provide a stable SDK/library in addition to RPC, and what is its compatibility policy?
+- How will Nodecode/SBCL be installed, provisioned and updated on Windows?
+- Which GUI toolkit and desktop process model?
+- Which storage and search/index technologies?
+- Which microphone capture, PTT shortcut, wake-word, STT and TTS providers?
+- Which local LLM and embedding models meet quality/resource budgets?
+- Which credential store and encryption/recovery strategy?
+- Which Windows installer and update mechanism?
 
 ## Decision record template
 
-For a consequential decision, document:
+For a consequential choice, record:
 1. Context and constraints.
-2. Realistic options, including defer.
+2. Realistic alternatives, including defer.
 3. Decision and status.
-4. Evidence, rationale, and trade-offs.
-5. Consequences, migration, and security impact.
-6. Validation prototype, benchmarks, tests, and revision.
+4. Evidence and rationale.
+5. Security, resource, compatibility and migration consequences.
+6. Prototype/tests/benchmarks and criteria for reconsideration.
 
 ## Change process
 
-Update the owning specification and requirement traceability whenever a decision changes. Do not mark an option selected merely because an issue proposes it. Open issues track research and acceptance evidence; this log tracks the resulting decision.
+Do not mark an option selected merely because an Issue proposes it. Update the owning specification and requirement traceability when a decision changes. A validated choice must include reproducible evidence and known limitations.

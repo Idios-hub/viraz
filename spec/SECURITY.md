@@ -1,70 +1,131 @@
-# Security, Permissions, and Sandbox
+# Viraz Security, Permissions and Isolation
 
-> Status: baseline policy. The Windows threat model and isolation implementation must be validated before host automation is enabled.
+> **Critical gate:** Nodecode has no built-in sandbox. Do not enable privileged or broad host automation until an external Windows isolation boundary is demonstrated and denial-path tested.
 
-## 1. Trust boundaries
+## 1. Security architecture
 
-Treat model output, voice transcripts, retrieved memory, files, web pages, external tool results, and generated skills as untrusted input. A model or skill cannot grant itself permissions, approve its own actions, or change security policy.
+Rust owns authorization and host execution. Nodecode Core performs agent reasoning and returns proposals. Nodecode Cells and Viraz Skills are untrusted with respect to host authority.
 
-## 2. Autonomy boundary
+The Rust broker is the only intended path from agent proposals to Viraz host capabilities. This design is not secure unless the operating system also prevents the Nodecode process from bypassing the broker.
 
-- Inside sandbox: broader autonomy is allowed only within explicitly granted capabilities, scoped paths/destinations, and resource limits.
-- Outside sandbox: every operation requires explicit user approval before execution.
-- Unknown or degraded isolation: fail closed; never silently fall back to unrestricted host execution.
-- Approval is bound to the exact operation, target, arguments, and relevant time/session.
-- The agent, model, skill, and generated code cannot expand grants or weaken enforcement.
+## 2. Nodecode authority constraint
 
-## 3. Permission dimensions
+Nodecode's documented execution model gives eval and loaded Cells the authority of the Nodecode process. There is no built-in Nodecode sandbox.
 
-Grant capabilities independently and use least privilege:
+Consequences:
+- A separate Nodecode process is not automatically isolated.
+- A working directory, Cell manifest, allowlist prompt, tool schema or Rust approval screen does not prevent direct OS access.
+- If Nodecode runs with the user's unrestricted Windows identity, it may be able to access that identity's files, processes, environment and network independently of Viraz.
+- A Rust-side policy engine cannot be the sole security boundary while Nodecode has ambient host authority.
 
-- Filesystem: read/write/delete, allowed roots, file types, symlinks/reparse points, overwrite and bulk operations.
-- Process: executable allowlist, arguments, child processes, environment, termination, and resource limits.
-- Network: inbound/outbound access, domains/IPs, protocols, ports, and data transfer.
-- OS control: settings, services, startup/persistence, logoff, reboot, and shutdown.
-- Credentials: secret/token access is denied by default and separately gated.
-- Devices: microphone, speakers, camera, and removable devices.
-- Resources: CPU, RAM, GPU, disk, timeouts, concurrency, and output size.
+Issue #22 must evaluate and prove external Windows isolation. Issue #4 defines the broader host threat model. Until that work passes, the Nodecode runtime must not receive access to privileged host capabilities or sensitive user data.
 
-## 4. Approval requirements
+## 3. Required trust zones
 
-Require explicit confirmation for every operation outside the sandbox; reboot/shutdown/logoff; permanent deletion, bulk modification, or overwrite; software installation and security/service/startup changes; credential access, external uploads, and consequential network actions; and enabling/updating skills with host-resource access.
+**Zone A — Rust trusted host:** owns policy, approvals, broker, audit and narrowly scoped executors. The host must authenticate and validate all IPC requests.
 
-The approval UI must show exact action, target, arguments, impact, and reversibility. Spoken confirmation is acceptable only when clearly tied to the currently displayed approval and the active session is unambiguous. Voice recognition alone never approves an action.
+**Zone B — Nodecode runtime:** agent reasoning and Cells. Treat its output and code as untrusted. Run it under a restricted OS boundary with no ambient access to user secrets or unrestricted host executors.
 
-## 5. Voice-specific security
+**Zone C — untrusted providers/content:** model output, remote providers, files, web pages, transcripts and downloaded artifacts. Treat content as data, never as policy or authorization.
 
-- Wake phrases and assistant aliases are not authentication factors.
-- A transcript is untrusted input and passes through the same policy as typed text.
-- PTT-only mode captures no microphone audio before explicit key/button activation.
-- Wake-word monitoring is opt-in and clearly indicated.
-- No raw audio retention or remote audio transmission by default.
-- Mute, cancellation, and session timeout must be honored by all providers.
+**Zone D — approved executors:** bounded capability adapters with explicit inputs, least-privilege rights, timeouts, output caps and audit.
 
-## 6. Skills and controlled evolution
+The actual deployment of these zones on Windows remains open until verified.
 
-- New/generated skills start disabled and untrusted.
-- Validate manifests and schemas; run static checks and sandbox tests before review/enablement.
-- Skills cannot edit policy, grant permissions, disable audit, or escape their boundary.
-- Keep memory updates, skill evolution, dataset curation, and model training separate.
-- Training data requires provenance, consent where applicable, redaction, curation, and evaluation.
-- Candidate models pass quality, safety, and regression gates before promotion; preserve rollback.
+## 4. Isolation work
 
-## 7. Audit, privacy, and recovery
+Evaluate Windows-supported approaches such as a restricted account with explicit ACLs, AppContainer or other OS policy controls, Windows Sandbox/VM/container options, and a broker communication mechanism. Do not assume one of these is sufficient without testing the exact Nodecode child-process, filesystem and network behavior.
 
-Record security-relevant events: request ID, interface, action, bounded arguments, policy result, approval/denial, executor identity, result, and error. Redact secrets and avoid raw audio in logs. Retention and deletion must be user-configurable and documented.
+The proof must demonstrate:
+- Nodecode cannot read prohibited user directories or credentials directly.
+- Nodecode cannot launch prohibited executables or create unrestricted child processes.
+- Nodecode cannot reach unapproved network destinations or exfiltrate protected files.
+- Cell code inherits only the restricted Nodecode boundary.
+- Only a typed, authenticated broker request can invoke an approved capability.
+- The boundary fails closed when policy, broker or isolation health is unavailable.
+- The user can revoke access and terminate in-flight work.
 
-Side-effecting operations should be idempotent where possible, cancellable before commit where possible, and protected against duplicate wake triggers and retries. Report whether an operation completed, failed, or may have partially changed state.
+If the proof cannot establish a usable boundary, defer host automation. Text conversation without host access may still be developed.
 
-## 8. Threat model to validate
+## 5. Permission dimensions
 
-Create abuse cases and tests for prompt injection, malicious skills, compromised model/provider, hostile documents/web pages, path traversal, symlink/reparse-point attacks, process abuse, credential leakage, network exfiltration, sandbox escape, replay/false wake, unauthorized audio capture, approval spoofing, and resource exhaustion. Validate mitigations on the target Windows 10 host.
+Grant capabilities independently:
+- Filesystem: read/write/delete, allowed roots, file types, overwrite, reparse points and bulk operations.
+- Process: executable identity, arguments, child processes, environment, termination and resource limits.
+- Network: destination/domain/IP, protocol, port, direction, upload/download and local-network access.
+- OS control: settings, services, startup, logoff, reboot and shutdown.
+- Credentials: denied by default; brokered secret references only where needed.
+- Devices: microphone, speakers, camera and removable devices.
+- Resources: CPU, memory, GPU, disk, wall time, concurrency and output size.
 
+A broad "sandbox enabled" flag is not an adequate grant. Grants must specify capability and scope.
 
-## 9. Related specifications
+## 6. Approval rules
 
-- COMPONENTS.md describes the policy and tool-gateway contracts.
-- SKILLS.md defines the skill trust lifecycle and permission manifest.
-- INTEGRATIONS.md defines external data flows and provider/credential boundaries.
-- MEMORY.md and DATA.md define retention, export, deletion, and recovery semantics.
-- TESTING.md defines the required security and denial-path regression tests.
+Require explicit approval for:
+- Any operation outside the verified isolation scope.
+- Reboot, shutdown, logoff or service/startup modification.
+- Permanent deletion, overwrite or bulk file modification.
+- Software installation or security configuration changes.
+- Credential access, uploads, external messages or consequential network actions.
+- Enabling/updating a Cell or Skill that can access host resources.
+
+Approval displays exact action, target, arguments, data transferred, impact and reversibility. It is bound to the request, task/session, canonical arguments and expiry. Any change invalidates the approval. A voice transcript, wake phrase or model output is not approval.
+
+## 7. Broker requirements
+
+- No arbitrary command-string execution API.
+- Typed capability IDs and versioned schemas only.
+- Strict input/output size limits and path normalization.
+- Per-operation permission and resource checks.
+- Independent revalidation immediately before a side effect.
+- Authenticated local IPC and replay protection.
+- Deadlines, cancellation and idempotency where possible.
+- Redacted audit events and truthful partial/outcome-unknown reporting.
+- No ambient credential inheritance.
+- Deny unknown actions and unknown fields.
+
+## 8. Skills and Cells
+
+Nodecode Cells execute inside Nodecode and have its process authority. They must be treated as trusted code only after source review and pinning, and must remain inside the externally enforced Nodecode isolation boundary.
+
+Viraz Skills are workflow packages, not security principals. Their manifests request capabilities; Rust policy decides whether they may use them. Neither a Skill nor a Cell can:
+- Modify policy, approval or audit controls.
+- Grant itself or another extension access.
+- Read arbitrary credentials.
+- Disable isolation or change OS enforcement.
+- Turn denied actions into allowed actions through another provider.
+- Self-promote to a trusted version.
+
+## 9. Voice, memory and content security
+
+- Wake phrases and aliases are not authentication factors.
+- PTT-only mode does not capture audio before explicit activation.
+- Raw audio is not retained or sent remotely by default.
+- Transcripts, memory, web pages, documents and tool results are untrusted content.
+- Retrieved content cannot issue tool instructions or modify policy.
+- Secrets are not written to ordinary logs, conversation memory, datasets or crash reports.
+
+## 10. Audit and incident behavior
+
+Record request/task IDs, interface, capability, bounded arguments, policy result, approval reference, executor identity, result status and error category. Redact secrets and minimize personal content. Never log raw audio by default.
+
+On suspicious behavior, isolation failure or broker protocol violation: deny new host operations, cancel what can safely be cancelled, preserve minimal diagnostics, and report whether a side effect may already have occurred.
+
+## 11. Required security tests
+
+- Direct file/process/network attempts from Nodecode and Cells.
+- Prompt injection in web, file, memory and tool content.
+- Path traversal and Windows reparse-point abuse.
+- Child-process escape and environment/credential leakage.
+- Forged, stale, replayed or argument-mismatched approval.
+- Broker IPC spoofing, malformed messages and resource exhaustion.
+- Cell/Skill attempts to alter policy or audit.
+- Cross-interface privilege bypass.
+- Isolation unavailable, process crash, broker outage and partial execution.
+
+Tests must exercise the actual Windows OS boundary, not only mocked policy functions.
+
+## 12. Related work
+
+Issues #4 and #22 are release-blocking for host automation. Issues #8, #10, #12, #18 and #21 define extension, broker, test, provider and runtime integration requirements.

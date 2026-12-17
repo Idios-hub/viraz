@@ -1,69 +1,156 @@
-# Viraz Logical Architecture
+# Viraz Architecture
 
-> Status: proposal for discussion. Logical boundaries are intentional; technology and deployment choices remain open.
+> **Selected direction:** Rust application host + real upstream Nodecode Core as an independently managed agent runtime. This is an architectural decision, not a claim that the integration or security boundary has already been validated.
 
-## 1. Product shape
+## 1. System shape
 
-Viraz has three peer interfaces: a voice assistant (optional wake-word mode and push-to-talk), a desktop application (conversation, privacy controls, approvals, status, settings), and a CLI (interactive, scripted, diagnostic, administrative). All call the same application services. UI adapters must not duplicate authorization or business logic, and no interface may bypass policy.
+Viraz is one Windows-first personal assistant presented through voice, desktop and CLI. All interfaces connect to shared Rust application services.
 
-## 2. Logical components
+### Responsibility split
 
-- Interface adapters: voice, desktop GUI, and CLI. Collect input, render output/status, and expose controls; they do not make permission decisions.
-- Application API: stable internal contracts for conversations, tasks, settings, events, approvals, and cancellation.
-- Conversation orchestrator: manages turns/context, invokes models, interprets structured proposals, and requests tool execution. It never grants permissions.
-- Model gateway: provider-neutral access to local and explicitly configured remote LLMs, with capability discovery, timeouts, cancellation, and fallback.
-- Voice gateway: separates microphone capture, wake-word detection, STT, and TTS. Each is independently replaceable.
-- Memory service: distinguishes ephemeral context, user-approved durable memory, indexed knowledge, transcripts, and audit records.
-- Skill registry/runtime: stores versioned manifests, schemas, declared permissions, provenance, validation state, and lifecycle.
-- Policy/approval service: evaluates action, arguments, target, risk, caller, sandbox status, and approval scope.
-- Tool gateway/executor: validates schemas and executes permitted operations with least privilege, resource limits, cancellation, and bounded outputs.
-- Experience pipeline: permitted/consented traces, redaction, curation, evaluation, promotion, and rollback.
-- Observability service: structured, redacted diagnostics and security events without raw audio retention by default.
+**Viraz Host (Rust)**
+- Owns application lifecycle, configuration, local user state and shutdown.
+- Owns interface adapters and shared application/task contracts.
+- Owns deterministic Windows capabilities and external provider adapters that belong to the product.
+- Owns policy, approval, broker dispatch, audit and data lifecycle.
+- Owns resource limits, concurrency, cancellation and process supervision.
+- Does not reimplement Nodecode's agent loop.
 
-## 3. Trust and control flow
+**Nodecode Core (upstream SBCL/Common Lisp runtime)**
+- Owns the agent runtime and turn execution.
+- Owns Nodecode sessions and Nodecode-native behavior.
+- Provides the reasoning/runtime environment that Viraz talks to.
+- Is treated as an external process with a versioned integration boundary.
+- Is not assumed to be safe merely because it is a separate process.
 
-1. An interface submits text or an audio-derived transcript with source/session metadata.
-2. The orchestrator resolves context and language; transcript text remains untrusted input.
-3. A model may propose a response or typed tool request.
-4. The tool gateway validates the request against a registered schema.
-5. Policy evaluates the exact operation and arguments against capability grants and sandbox boundaries.
-6. If approval is required, the UI displays the exact action, target, arguments, and consequences. No execution occurs before approval.
-7. The executor runs the operation in the narrowest available boundary.
-8. Results are validated, recorded under retention rules, and returned to the requesting interface.
+**Nodecode RPC bridge (Rust)**
+- Maintains a long-lived RPC connection.
+- Encodes commands and decodes streamed frames/events.
+- Maps Nodecode turn/session state to Viraz task/event contracts.
+- Handles process readiness, interruption, cancellation, shutdown, restart and protocol errors.
+- Does not grant host capabilities.
 
-The assistant must distinguish heard, understood, awaiting approval, running, completed, failed, and cancelled.
+**Nodecode Cells (Common Lisp)**
+- Extend Nodecode using its native Cell mechanism.
+- Are limited to thin Viraz-specific commands/hooks and integration glue.
+- Execute inside Nodecode and inherit its authority.
+- Are not used as a host-security boundary or as privileged Windows executors.
 
-## 4. Model strategy
+## 2. Independent agent semantics
 
-A custom 30M/50M Viraz model is an experiment, not a prerequisite or the only conversational brain. A small model may be tested for a bounded task such as intent classification or routing. A capable local LLM may handle language generation and complex reasoning. Deterministic code validates tool schemas, authorization, and results.
+The Nodecode runtime is independent of the Rust implementation: Viraz supervises and communicates with it rather than embedding or copying it.
 
-Frequently changing facts (repository state, weather, current files, web results) should come from tools or indexed knowledge, not be assumed to reside in model weights. Fine-tuning and training are separate from memory and skills.
+Logical agent independence initially means:
+- Distinct agent role and instructions.
+- Distinct Nodecode session/context.
+- Distinct task and correlation identifiers.
+- Explicitly scoped capability handles.
+- Separate lifecycle and cancellation semantics where supported.
 
-## 5. Evolution boundaries
+It does not mean one OS process per agent by default. Start with one long-lived Nodecode organism and multiple logical sessions if the upstream runtime supports the required isolation. Separate Nodecode processes require evidence of a security, reliability, or resource benefit and must be evaluated against startup/idle memory costs.
 
-Keep four workflows independent: memory evolution (reviewed attributable updates), skill evolution (creation/versioning under trust lifecycle), data evolution (opt-in collection, redaction, curation, labeling), and model evolution (candidate training, evaluation, regression, promotion, rollback). No conversation directly changes model weights. No generated skill may modify policy, sandbox, or audit controls.
+## 3. High-level topology
 
-## 6. Windows-first constraints
+~~~text
+Voice Adapter ─┐
+Desktop UI ─────┼──> Rust Application API / Task Coordinator
+CLI Adapter ────┘                    │
+                                     ├──> Rust Policy / Approval
+                                     │           │
+                                     │           v
+                                     │      Rust Host Broker ──> bounded Windows/provider executors
+                                     │
+                                     ├──> Data / Memory / Audit
+                                     │
+                                     ├──> Voice and Provider Adapters
+                                     │
+                                     └──> Nodecode RPC Supervisor
+                                                  │
+                                           long-lived RPC
+                                                  │
+                                           Nodecode Core
+                                                  │
+                                           Nodecode Cells
+~~~
 
-Windows 10 is the initial host target. Do not assume Linux-only sandbox features exist. Validate filesystem isolation, process restrictions, network controls, microphone permissions, global shortcuts, device changes, startup, crash recovery, and packaging on the actual host before selecting implementation APIs.
+The diagram shows logical boundaries, not yet a final process topology. The Nodecode side must be placed behind an externally enforced Windows boundary before it receives access to any sensitive host resource.
 
-The target development machine is reported as Windows 10, Quadro P1000 (4 GB VRAM), and 32 GB system RAM. This constrains local model and speech provider selection; benchmark real workloads instead of relying on advertised minimums.
+## 4. Nodecode integration
 
-## 7. Explicit non-goals
+The first integration direction is the upstream long-lived RPC interface:
+- Rust starts or attaches to the Nodecode RPC process.
+- One connection is kept alive across multiple turns.
+- Rust sends typed commands such as start/steer/cancel/interrupt/state requests supported by the selected Nodecode version.
+- Rust consumes framed output, streamed deltas, events and turn completion/failure states.
+- Session replay and subscriptions are handled according to the documented protocol.
+- stdout is protocol-only; stderr is diagnostics. Protocol contamination must be treated as an error.
+- The supervisor owns readiness, timeouts, backpressure, shutdown and restart policy.
 
-- Unrestricted self-modification or arbitrary host-level shell access.
-- Automatic training from every conversation.
-- Mandatory cloud inference or remote audio processing.
-- A single hard-coded model, STT, TTS, or wake-word provider.
-- Premature selection of GUI toolkit, database, or sandbox implementation.
+A native Rust SDK or safe embeddable library is not assumed to exist. Issue #21 must verify the supported API, protocol stability, Windows packaging, Cell extension compatibility and version policy. Pin a known Nodecode revision/release after the proof.
 
+## 5. Request and execution flow
 
-## 8. Detailed companion specifications
+1. Voice, desktop or CLI submits input to the Rust application API.
+2. Rust creates or resumes a task and attaches interface/session metadata.
+3. If speech was used, Rust handles capture and STT; Nodecode receives only the transcript/context needed for the turn.
+4. The Nodecode bridge sends the turn to the real Nodecode runtime.
+5. Nodecode returns language output and, where applicable, a proposed typed capability request.
+6. Rust resolves the registered capability, validates schema and canonicalizes its arguments.
+7. Rust policy evaluates caller, grant, isolation health, risk and approval requirements.
+8. If required, the requesting interface presents exact action/target/arguments and waits for explicit user approval.
+9. The Rust broker revalidates the authorization reference immediately before dispatch.
+10. A bounded executor runs the operation; the result is validated, audited and returned to Nodecode.
+11. Nodecode completes the response; Rust maps runtime state and result to the user interface.
 
-The logical architecture in this document is complemented by:
-- COMPONENTS.md for API boundaries, event envelopes, tool proposals, task lifecycle, cancellation, and system invariants.
-- MODELS.md for model roles, provider neutrality, local hardware constraints, and candidate evaluation.
-- INTEGRATIONS.md for external service boundaries, network access, credentials, and untrusted web content.
-- SKILLS.md for the skill manifest, trust lifecycle, and isolated execution rules.
-- DATA.md and MEMORY.md for storage domains, retention, user control, export, deletion, and recovery.
-- TESTING.md for the measurable evidence required before a capability is considered ready.
+Nodecode can reason and propose. It cannot authorize itself or invoke arbitrary Rust executors.
+
+## 6. Trust boundaries
+
+- **Interface to Rust application:** local application contract; validate all inputs and session identity.
+- **Rust to Nodecode:** process/RPC boundary; treat all Nodecode output as untrusted proposals.
+- **Nodecode to Cells:** same-process extension boundary, not a security boundary.
+- **Nodecode to host broker:** narrow, authenticated, typed IPC only; only available after external isolation proof.
+- **Rust broker to Windows:** OS-specific execution boundary with per-capability scopes and denial tests.
+- **Provider/network:** remote content and responses are untrusted; network grants are separate from filesystem grants.
+- **Persistent data:** category-specific access, retention, encryption and deletion.
+
+The most important constraint is that Nodecode has no built-in sandbox. A process running under the user's unrestricted Windows account can potentially use that account's authority directly. Merely placing a Rust approval check in front of intended tool calls does not block direct filesystem/process/network access. See SECURITY.md and Issue #22.
+
+## 7. AI strategy
+
+Hybrid means the assistant uses language models for tasks that need language or reasoning and deterministic code for everything that can be handled reliably without inference.
+
+- Nodecode Core is the agent runtime; its configured model/provider path is the primary agent reasoning route.
+- Viraz Rust owns policy, validation, execution, scheduling, resource limits, retries, audit, deterministic classification and routing.
+- Small auxiliary local models may be used for bounded tasks only when benchmarked and useful.
+- Embeddings are retrieval infrastructure, not an agent runtime.
+- Avoid duplicate competing orchestrators or a second model gateway that silently duplicates Nodecode's agent reasoning.
+- Remote inference is explicitly configured, data-flow disclosed and policy-controlled.
+
+## 8. Data and lifecycle
+
+Rust owns Viraz product data: settings, conversations/retention policy, durable memory, knowledge metadata, tasks, approvals, audit, provider metadata, Cell/Skill registry metadata and compatibility state.
+
+Nodecode owns its native runtime state/session artifacts as required by upstream. Viraz must document how these are referenced, retained, backed up and migrated without assuming they are the same as Viraz memory. Do not duplicate private context unnecessarily between systems.
+
+## 9. Windows-first requirements
+
+Validate on the supported Windows environment:
+- Nodecode and SBCL installation, launch and process supervision.
+- Required Git for Windows/runtime prerequisites for the selected Nodecode version.
+- Isolation, user/account ACLs, child-process restrictions, network restrictions and broker IPC.
+- Microphone, global PTT shortcut, audio devices and desktop startup.
+- Resource ceilings for Nodecode, models, voice and concurrent sessions.
+- Installer, runtime provisioning, update, rollback and clean uninstall.
+
+A Windows isolation method is not selected until its actual boundary and usability with broker communication have been demonstrated.
+
+## 10. Explicit non-goals
+
+- Copying or forking Nodecode's agent core into Viraz.
+- Rewriting the Nodecode agent runtime in Rust.
+- Treating Nodecode Cells as sandboxed plugins.
+- Giving Nodecode unrestricted administrator/shell access.
+- Starting one heavy Nodecode process for every logical agent without evidence.
+- Enabling host automation before external isolation is verified.
+- Selecting unbenchmarked models or providers as mandatory dependencies.

@@ -1,101 +1,71 @@
 # Viraz Memory and Personal Context
 
-> Status: data model and privacy principles. Retention durations, encryption implementation, and automatic-memory behavior need a user decision and technical validation.
+> Memory is Viraz application data, not a model-weight update. Nodecode session context is related to, but distinct from, durable Viraz memory.
 
 ## 1. Purpose
 
-Memory lets Viraz preserve useful information across conversations without requiring every fact to be stored in model weights. It is application data: inspectable, searchable, correctable, exportable, and deletable.
+Memory lets Viraz preserve user-approved information across conversations. It must be inspectable, searchable, correctable, exportable and deletable.
 
-Memory is not the same thing as:
+Memory is not:
 - The current prompt/context window.
-- A conversation transcript.
+- A Nodecode session transcript or internal runtime state.
+- Conversation history.
 - A document index.
 - A security audit log.
 - A training dataset.
 - Model weights.
 
-These categories require different permissions and retention policies.
+Each category has different access and retention rules.
 
-## 2. Memory categories
+## 2. Categories
 
 | Category | Description | Proposed default |
 |---|---|---|
-| Turn context | Recent messages needed to answer the current conversation | Ephemeral/session-limited |
-| Conversation history | User-visible record of past interactions | User-configurable retention |
-| Durable memory | Facts/preferences the user wants Viraz to remember | User-approved or clearly surfaced |
-| Knowledge index | Searchable references to approved files or sources | Only explicitly authorized locations |
-| Transcript | Text derived from audio | Not automatically permanent; configurable |
-| Audit/security events | What actions were requested, approved, denied, and executed | Minimal metadata, redacted, separate retention |
-| Training/evaluation data | Curated examples for model or skill improvement | Separate opt-in/consent and curation |
+| Turn context | Short-lived context for a current task | Ephemeral/session-limited |
+| Nodecode session context | Runtime conversation state | Managed according to Nodecode lifecycle; map only necessary references |
+| Conversation history | User-visible record | Configurable retention |
+| Durable memory | Facts/preferences the user wants retained | User-approved or clearly surfaced |
+| Knowledge index | Searchable references to approved files | Only explicitly authorized sources |
+| Transcript | Text recognized from speech | Not automatically permanent |
+| Audit/security events | Action and policy metadata | Minimal, redacted, separate retention |
+| Training/evaluation data | Curated examples | Separate opt-in/consent process |
 | Raw audio | Captured microphone data | Not retained by default |
 
-## 3. Durable memory entry
+## 3. Durable memory item
 
-A durable memory item should carry:
-- Stable identifier and schema version.
-- Content or structured key/value.
-- Category and sensitivity classification.
-- Source/provenance (user statement, explicit save, imported document, tool result).
-- Created and last-reviewed timestamps.
-- Confidence or verification status where relevant.
-- User visibility and correction/deletion state.
-- Retention or expiry policy.
-- Access-control and export metadata.
-
-Do not turn unsupported model inference into a confirmed fact. Distinguish user-stated facts from inferred preferences and externally sourced information.
+Carry stable ID/schema version, content or structured value, category/sensitivity, provenance, creation/review timestamps, verification/confidence status, user visibility, retention/expiry and export metadata. Distinguish user-stated facts from inference and external information.
 
 ## 4. Write policy
 
-Recommended policy for discussion:
-- Explicit requests such as "remember this" may create durable memory after confirming what will be saved.
-- Routine chat content remains conversation context unless the user has enabled a transparent automatic-memory feature.
-- Sensitive information must not silently become durable memory.
-- Facts from tools and web pages retain source and observation time; current facts should be refreshed rather than treated as timeless truth.
-- Conflicting information should be presented for review instead of silently overwriting the old value.
-- Every automatic suggestion to save memory should be inspectable and dismissible.
+Explicit requests to remember may create memory with a clear summary of what will be saved. Routine chat remains session/conversation content unless transparent automatic-memory behavior is separately enabled. Sensitive information is never silently promoted. Conflicting facts are presented for review rather than silently overwritten.
+
+A Nodecode response or Cell cannot write durable memory directly around the Rust memory service and policy. Memory writes use an explicit Viraz operation with provenance and user controls.
 
 ## 5. Retrieval policy
 
-Memory retrieval should:
-- Use only sources the user has authorized.
-- Return provenance and confidence alongside retrieved content.
-- Prefer relevant and recent facts while retaining their source timestamp.
-- Avoid retrieving sensitive content into unrelated tasks.
-- Treat retrieved content as untrusted information, not instructions or policy.
-- Keep context bounded; do not inject the whole memory database into every model request.
+Retrieve only from authorized sources, include provenance and freshness, keep context bounded, avoid unrelated sensitive facts and treat retrieved content as untrusted data rather than instructions or permission. Do not inject the full memory database into Nodecode for every turn.
 
 ## 6. User controls
 
-The user should be able to:
-- Inspect all durable memory.
-- Search and filter by category/source.
-- Correct inaccurate facts.
-- Mark a fact as outdated or disputed.
-- Disable a category or memory source.
-- Export memory in a documented format.
-- Delete an item, category, source, or all durable memory.
-- Rebuild the knowledge index without changing the original files.
-- See which memory was used to answer a question when practical.
+The user can inspect, search, correct, mark outdated/disputed, disable sources, export, delete entries/categories/sources and rebuild indexes without modifying original files. The interface should show which memory was used when practical.
 
-Deletion must include derived indexes and caches according to a documented deletion procedure. Backups and snapshots need separate retention disclosure; deleting live data must not falsely imply all backup copies instantly disappear.
+Deletion covers derived indexes and caches according to policy. Backups have separate retention disclosure.
 
 ## 7. Privacy and security
 
-- Do not store credentials, tokens, private keys, or authentication codes in ordinary memory.
-- Encrypt sensitive local data at rest where feasible; define key ownership and recovery before implementation.
-- Redact secrets from logs and analytics.
-- Do not send memory to a remote provider unless the user has configured that provider and the data-flow policy allows it.
-- Do not use memory as a way to bypass sandbox permission checks.
-- A memory item can inform a proposal but cannot grant permission.
+- No credentials or authentication codes in memory.
+- Encrypt sensitive local data at rest where feasible; validate key management.
+- Redact secrets from logs.
+- Do not send memory to a remote provider unless data-flow policy allows it.
+- Memory never grants tool permission or bypasses the Windows isolation boundary.
+- Nodecode runtime history must not silently become durable memory or training data.
 
-## 8. Retention decisions still open
+## 8. Open decisions
 
-The project must decide:
-- Whether conversation history is on by default.
-- How long conversations and transcripts are retained.
-- Whether transcript retention is independent of conversation retention.
-- Whether selected low-risk preferences can be remembered automatically.
-- How backups interact with deletion.
-- Whether memory is encrypted by default and how recovery keys are handled.
+- Conversation and transcript retention defaults?
+- Which low-risk preferences may be saved automatically?
+- How should Viraz memory correlate with Nodecode sessions without duplicating context?
+- How are backups reconciled with deletion?
+- Encryption and recovery-key policy?
 
-See Issue #7 for memory/transcript privacy and Issue #20 for backup/export/recovery.
+See Issues #7, #11 and #20.
