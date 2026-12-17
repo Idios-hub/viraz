@@ -40,7 +40,7 @@ See SECURITY.md and Issue #22.
 | Isolation enforcement | Windows OS boundary, verified by Viraz |
 | Skill/Cell lifecycle UI and provenance | Rust Viraz Host |
 
-Do not create a Cell for a capability that belongs in a Rust Windows adapter. Do not put an authorization rule inside a Cell and treat it as enforcement.
+Do not create a Cell for a capability that belongs in a Rust OS platform adapter. Do not put an authorization rule inside a Cell and treat it as enforcement.
 
 ## 4. Skill manifest
 

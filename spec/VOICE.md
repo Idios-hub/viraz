@@ -52,7 +52,7 @@ A transcript is untrusted input. It follows the same policy as typed input. A re
 
 Capture, wake-word, STT and TTS are independent replaceable contracts. Compare at least two viable candidates where possible. Measure Persian/English and code-switched WER/CER, cold/warm latency, CPU/RAM/GPU, offline capability, licensing, noise and device behavior.
 
-Hex is only a candidate, not a selected dependency. All provider claims must be revalidated against current Windows support.
+Hex is only a candidate, not a selected dependency. All provider claims must be revalidated against current Windows, Linux, and macOS support.
 
 ## 7. Open questions
 

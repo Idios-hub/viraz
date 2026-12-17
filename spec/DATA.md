@@ -1,6 +1,6 @@
 # Viraz Data, Storage and Recovery
 
-> Storage technology, file layout, encryption and sync remain open until validated on Windows. Viraz product data and Nodecode runtime state are related but distinct domains.
+> Storage technology, file layout, encryption and sync remain open until validated on Windows, Linux, and macOS. Viraz product data and Nodecode runtime state are related but distinct domains.
 
 ## 1. Storage principles
 

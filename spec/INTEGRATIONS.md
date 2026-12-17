@@ -21,7 +21,7 @@ Intended flow:
 - Nodecode may return proposed capability requests; Rust validates and authorizes them independently.
 - Rust supervises process health, shutdown, crash/restart and compatibility.
 
-A native Rust SDK or embeddable library is not assumed. Issue #21 must verify whether the documented RPC is the supported stable surface, what versioning guarantees exist, and how to distribute/run Nodecode on Windows.
+A native Rust SDK or embeddable library is not assumed. Issue #21 must verify whether the documented RPC is the supported stable surface, what versioning guarantees exist, and how to distribute and run Nodecode on Windows, Linux, and macOS.
 
 Upstream references:
 - Repository: https://github.com/nodecode-ai/nodecode

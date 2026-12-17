@@ -1,6 +1,8 @@
 # Viraz Security, Permissions and Isolation
 
-> **Critical gate:** Nodecode has no built-in sandbox. Do not enable privileged or broad host automation until an external Windows isolation boundary is demonstrated and denial-path tested.
+> Viraz targets Windows, Linux, and macOS. Security controls and isolation must be proven independently on each operating system; no parity is assumed.
+
+> **Critical gate:** Nodecode has no built-in sandbox. Do not enable privileged or broad host automation until an external OS isolation boundary is demonstrated and denial-path tested.
 
 ## 1. Security architecture
 
@@ -15,10 +17,10 @@ Nodecode's documented execution model gives eval and loaded Cells the authority 
 Consequences:
 - A separate Nodecode process is not automatically isolated.
 - A working directory, Cell manifest, allowlist prompt, tool schema or Rust approval screen does not prevent direct OS access.
-- If Nodecode runs with the user's unrestricted Windows identity, it may be able to access that identity's files, processes, environment and network independently of Viraz.
+- If Nodecode runs with the user's unrestricted OS user identity, it may be able to access that identity's files, processes, environment and network independently of Viraz.
 - A Rust-side policy engine cannot be the sole security boundary while Nodecode has ambient host authority.
 
-Issue #22 must evaluate and prove external Windows isolation. Issue #4 defines the broader host threat model. Until that work passes, the Nodecode runtime must not receive access to privileged host capabilities or sensitive user data.
+Issue #22 must evaluate and prove external OS isolation independently on Windows, Linux, and macOS. Issue #4 defines the broader host threat model. Until that work passes, the Nodecode runtime must not receive access to privileged host capabilities or sensitive user data.
 
 ## 3. Required trust zones
 
@@ -30,11 +32,11 @@ Issue #22 must evaluate and prove external Windows isolation. Issue #4 defines t
 
 **Zone D — approved executors:** bounded capability adapters with explicit inputs, least-privilege rights, timeouts, output caps and audit.
 
-The actual deployment of these zones on Windows remains open until verified.
+The actual deployment of these zones on each target OS remains open until verified.
 
 ## 4. Isolation work
 
-Evaluate Windows-supported approaches such as a restricted account with explicit ACLs, AppContainer or other OS policy controls, Windows Sandbox/VM/container options, and a broker communication mechanism. Do not assume one of these is sufficient without testing the exact Nodecode child-process, filesystem and network behavior.
+Evaluate OS-specific approaches such as restricted accounts and ACLs, Windows AppContainer or other Windows controls, Linux namespaces/seccomp/cgroups, macOS sandbox profiles/seatbelt or entitlements, and a broker communication mechanism. Treat these as candidates, not approved designs. Do not assume one of these is sufficient without testing the exact Nodecode child-process, filesystem and network behavior.
 
 The proof must demonstrate:
 - Nodecode cannot read prohibited user directories or credentials directly.
@@ -116,7 +118,7 @@ On suspicious behavior, isolation failure or broker protocol violation: deny new
 
 - Direct file/process/network attempts from Nodecode and Cells.
 - Prompt injection in web, file, memory and tool content.
-- Path traversal and Windows reparse-point abuse.
+- Path traversal and Windows reparse-point abuse, Linux symlink/mount-namespace escapes, and macOS sandbox/profile bypass attempts.
 - Child-process escape and environment/credential leakage.
 - Forged, stale, replayed or argument-mismatched approval.
 - Broker IPC spoofing, malformed messages and resource exhaustion.
@@ -124,7 +126,7 @@ On suspicious behavior, isolation failure or broker protocol violation: deny new
 - Cross-interface privilege bypass.
 - Isolation unavailable, process crash, broker outage and partial execution.
 
-Tests must exercise the actual Windows OS boundary, not only mocked policy functions.
+Tests must exercise the actual OS boundary on each supported platform, not only mocked policy functions.
 
 ## 12. Related work
 

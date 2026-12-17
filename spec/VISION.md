@@ -4,7 +4,7 @@
 
 ## 1. The idea
 
-Viraz is a personal Windows-first assistant that understands what its owner asks, uses authorized capabilities to help, preserves information the owner chooses to remember, and grows through a controlled extension and evaluation process.
+Viraz is a cross-platform personal assistant that understands what its owner asks, uses authorized capabilities to help, preserves information the owner chooses to remember, and grows through a controlled extension and evaluation process.
 
 The intended experience is a capable digital assistant on the computer: reachable by voice, approachable through a desktop control center, and efficient from a terminal. All three interfaces share the same application state and authorization rules.
 

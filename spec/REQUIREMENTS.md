@@ -95,7 +95,7 @@
 
 Depending on the requirement, completion requires:
 - A decision record and alternatives.
-- A reproducible prototype on the supported Windows environment.
+- A reproducible prototype on Windows, Linux, and macOS, with platform-specific limitations documented.
 - Automated success and denial-path tests.
 - Boundary, failure, cancellation and recovery tests.
 - Measured speech/model quality and performance where relevant.

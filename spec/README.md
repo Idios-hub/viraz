@@ -1,19 +1,19 @@
 # Viraz Specification
 
-> **Status: architecture direction selected; implementation and platform validation pending.** This specification describes the intended product and system. It distinguishes accepted direction from technology that still requires a proof on Windows.
+> **Status: architecture direction selected; implementation and platform validation pending.** This specification describes the intended product and system. It distinguishes accepted direction from technology that still requires proof on Windows, Linux, and macOS.
 
 ## 1. Product and architecture baseline
 
-Viraz is a personal, Windows-first assistant with three peer interfaces: voice, desktop, and CLI. Persian and English are first-class.
+Viraz is a cross-platform personal assistant with three peer interfaces: voice, desktop, and CLI. Persian and English are first-class.
 
 The selected architecture is:
 
-- **Rust is the Viraz host language.** It owns application services, interface adapters, Windows integration, deterministic operations, policy, approvals, auditing, data lifecycle, and resource controls.
+- **Rust is the Viraz host language.** It owns application services, interface adapters, OS integration, deterministic operations, policy, approvals, auditing, data lifecycle, and resource controls.
 - **The real upstream Nodecode Core is the agent runtime.** Viraz connects to it as an independent runtime process; it does not copy or reimplement its core.
-- **Nodecode RPC is the initial integration direction.** A long-lived RPC connection is preferred over starting one runtime per prompt. The protocol, Windows startup, distribution, and compatibility must be proven in Issue #21.
-- **Nodecode Cells are narrow extensions.** They can provide Nodecode-native commands/hooks, but run with the authority of the Nodecode process. They are not a sandbox and must not perform privileged Windows operations.
+- **Nodecode RPC is the initial integration direction.** A long-lived RPC connection is preferred over starting one runtime per prompt. The protocol, runtime startup, distribution, and compatibility on all target operating systems must be proven in Issue #21.
+- **Nodecode Cells are narrow extensions.** They can provide Nodecode-native commands/hooks, but run with the authority of the Nodecode process. They are not a sandbox and must not perform privileged host operations.
 - **Hybrid AI is the strategy.** LLMs handle natural-language understanding, reasoning, and language generation. Deterministic Rust services handle policy, validation, execution, scheduling, and state.
-- **Security is externally enforced.** Nodecode has no built-in sandbox. Host automation remains disabled until Windows isolation and broker boundaries pass tests in Issues #22 and #4.
+- **Security is externally enforced.** Nodecode has no built-in sandbox. Host automation remains disabled until OS-specific isolation and broker boundaries pass tests on each target platform in Issues #22 and #4.
 
 ## 2. Important terminology and runtime semantics
 
