@@ -1,6 +1,6 @@
 # Viraz Testing and Evaluation Strategy
 
-> Testing includes the upstream runtime boundary and the Windows authority boundary. Mocked policy tests are necessary but are not proof of isolation.
+> Testing includes the upstream runtime boundary and independent OS authority boundaries on Windows, Linux, and macOS. Mocked policy tests are necessary but are not proof of isolation.
 
 ## 1. Testing objectives
 

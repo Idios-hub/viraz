@@ -110,6 +110,6 @@ Pages, snippets, files, provider results and imported Cell/Skill artifacts are d
 ## 10. Open questions and tracking
 
 - Nodecode SDK/RPC compatibility, runtime prerequisites on each target OS and distribution: #21 and #13.
-- Windows isolation and broker boundary: #4 and #22.
+- OS-specific isolation and broker boundary on each target platform: #4 and #22.
 - Local model/provider strategy: #5 and #18.
 - Web, reminders and credentials: #15, #16 and #18.

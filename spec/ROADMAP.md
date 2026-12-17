@@ -81,7 +81,7 @@
 
 **Tracking:** #5, #12, #18, #21.
 
-## Phase 7 — Windows read-only tools
+## Phase 7 — Cross-platform read-only host tools
 
 - Add bounded system information, process inspection, approved app discovery and scoped file search/read.
 - Validate isolation and broker scopes for every executor.
