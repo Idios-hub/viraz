@@ -1,4 +1,5 @@
-# gix flow config - see gix config list
+# GIX flow config - see gix config list
+# main is the only active integration and stable target.
 gix:
   version: "1"
 remote: origin
@@ -11,19 +12,23 @@ branch:
     name: develop
     type: base
     parent: main
-    autosync: true
+    autosync: false
     delete_on_finish: false
   feature:
     type: topic
     prefix: feature/
-    parent: develop
+    parent: main
+    merge_into:
+      - main
     upstream_strategy: merge
     downstream_strategy: merge
     delete_on_finish: true
   bugfix:
     type: topic
     prefix: bugfix/
-    parent: develop
+    parent: main
+    merge_into:
+      - main
     upstream_strategy: merge
     downstream_strategy: merge
     delete_on_finish: true
@@ -33,7 +38,6 @@ branch:
     parent: main
     merge_into:
       - main
-      - develop
     upstream_strategy: merge
     downstream_strategy: merge
     tag: true
@@ -41,10 +45,9 @@ branch:
   release:
     type: topic
     prefix: release/
-    parent: develop
+    parent: main
     merge_into:
       - main
-      - develop
     upstream_strategy: merge
     downstream_strategy: merge
     tag: true
