@@ -1,4 +1,4 @@
-name: Repository structure
+name: Repository checks
 
 on:
   push:
@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  psx:
-    name: PSX (${{ matrix.os }})
+  repository:
+    name: Repository checks (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -41,3 +41,9 @@ jobs:
 
       - name: Check repository structure
         run: psx check --show-skipped
+
+      - name: Install GIX
+        run: go install github.com/m-mdy-m/gix/cmd/gix@v1.2.0
+
+      - name: Validate GIX branch-flow configuration
+        run: gix config list

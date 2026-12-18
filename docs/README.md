@@ -14,6 +14,7 @@ Viraz is currently specification-first. The canonical product and engineering de
 - [Testing strategy](../spec/TESTING.md)
 - [Requirements and traceability](../spec/REQUIREMENTS.md)
 - [Roadmap](../spec/ROADMAP.md)
+- [Branching strategy](BRANCHING.md)
 
 ## Architecture decisions
 
