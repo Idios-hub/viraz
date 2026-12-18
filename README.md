@@ -1,35 +1,11 @@
 # Viraz
 
-**Viraz is a cross-platform personal AI assistant for Windows, Linux, and macOS, with voice, desktop, and CLI interfaces.**
+Viraz is a cross-platform personal AI assistant for **Windows, Linux, and macOS**, with voice, desktop, and CLI interfaces.
 
-Viraz combines a shared Rust application host with the real upstream [Nodecode Core](https://github.com/nodecode-ai/nodecode) runtime. Language models handle reasoning and language; deterministic Rust services own permissions, approvals, scheduling, and host operations.
+The shared host is written in Rust and integrates the real upstream [Nodecode Core](https://github.com/nodecode-ai/nodecode) through its RPC boundary. Models handle reasoning; Rust owns policy, permissions, and host operations.
 
-## Status
+**Status:** specification-first. Production code, Nodecode compatibility, and OS-level security boundaries are not yet validated.
 
-Viraz is currently specification-first. The architecture is defined, but production code, Nodecode integration, platform adapters, isolation, and installers are not yet validated. See the [platform support matrix](spec/PLATFORMS.md).
+Start here: [specification](spec/README.md) · [platform matrix](spec/PLATFORMS.md) · [architecture](spec/ARCHITECTURE.md) · [development](spec/DEVELOPMENT.md) · [security](SECURITY.md)
 
-## Architecture
-
-- **Rust host:** shared application services, interfaces, policy, broker, data, and lifecycle.
-- **Nodecode Core:** upstream agent runtime, supervised through its documented RPC boundary.
-- **Platform adapters:** OS-specific implementations behind shared contracts.
-- **Security:** host automation stays disabled on an OS until its isolation boundary is independently proven.
-
-## Documentation
-
-Start with the [specification index](spec/README.md) and [implementation plan](spec/IMPLEMENTATION_PLAN.md).
-
-- [Architecture](spec/ARCHITECTURE.md)
-- [Platform support](spec/PLATFORMS.md)
-- [Security](spec/SECURITY.md)
-- [Development](spec/DEVELOPMENT.md)
-- [Requirements](spec/REQUIREMENTS.md)
-- [Roadmap](spec/ROADMAP.md)
-
-## Development
-
-There is no runnable application yet. Development prerequisites and planned validation are documented in [spec/DEVELOPMENT.md](spec/DEVELOPMENT.md). Do not treat the target repository layout as implemented source code.
-
-## License
-
-Proprietary. See [LICENSE](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) before contributing.

@@ -1,6 +1,6 @@
 # Viraz — Product Vision
 
-> **Architecture direction selected:** Rust host + the real upstream Nodecode Core. This is the intended product shape; the RPC bridge and Windows isolation still require validation.
+> **Architecture direction selected:** Rust host + the real upstream Nodecode Core. This is the intended product shape; the RPC bridge and OS-specific isolation still require validation.
 
 ## 1. The idea
 
@@ -19,7 +19,7 @@ The user should be able to ask naturally:
 - Summarize selected project files.
 - Remind me about something tomorrow.
 - Organize a chosen folder and show the proposed changes first.
-- Restart Windows after an explicit approval.
+- Shut down or restart the host OS after an explicit approval.
 
 Viraz should understand intent, gather missing context, choose a suitable capability, explain uncertainty and perform only operations allowed by policy. It should prefer a clarifying question or preview over a risky guess.
 
@@ -42,11 +42,11 @@ All interfaces use Rust application services. None can call host executors direc
 - Nodecode Cells are optional in-process Common Lisp extensions, not sandboxed plugins.
 - Viraz Skills are distinct workflow packages that can only request registered, scoped capabilities.
 
-The runtime integration and Windows distribution are subject to proof. See Issues #21 and #13.
+The runtime integration and runtime distribution on each target OS are subject to proof. See Issues #21 and #13.
 
 ## 5. Trust promise
 
-Nodecode has no built-in sandbox. A separate process and a Rust approval UI do not by themselves prevent Nodecode from using the operating-system permissions of its account. The product must establish and test an external Windows security boundary before enabling host automation.
+Nodecode has no built-in sandbox. A separate process and a Rust approval UI do not by themselves prevent Nodecode from using the operating-system permissions of its account. The product must establish and test an external per-platform OS security boundary before enabling host automation.
 
 The user must always be able to see:
 - Whether the microphone is off, wake-monitoring or recording.
@@ -63,7 +63,7 @@ Viraz grows through bounded capability groups:
 1. Conversation and language handling through Nodecode.
 2. CLI, desktop and voice interaction.
 3. User-controlled memory and document knowledge.
-4. Read-only Windows information and approved application interactions.
+4. Read-only host information and approved application interactions through per-platform adapters.
 5. Scoped file and process operations.
 6. Web search and external providers.
 7. Reminders and scheduled tasks.
@@ -78,7 +78,7 @@ These are a long-term capability map, not a promise that all features ship in th
 Viraz is succeeding when:
 - Real Nodecode Core runs through a tested, versioned Rust integration.
 - CLI, desktop and voice share one application and authorization path.
-- Direct access outside the permitted Windows boundary is demonstrably blocked.
+- Direct access outside the permitted OS-specific isolation boundary is demonstrably blocked.
 - Useful read-only tasks work end-to-end.
 - Denied operations remain denied despite malicious prompts, model output or Cell behavior.
 - Persian/English interaction is useful and measured.

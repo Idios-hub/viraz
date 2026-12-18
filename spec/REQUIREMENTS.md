@@ -50,7 +50,7 @@
 | VRZ-CORE-001 | Shared session/task/event and application contracts are versioned | COMPONENTS | #10 |
 | VRZ-CORE-002 | Typed capability proposals are validated before policy and execution | COMPONENTS, SECURITY | #10, #4 |
 | VRZ-CORE-003 | Cancellation, timeout, idempotency and partial outcomes are explicit | COMPONENTS, TESTING | #10, #12 |
-| VRZ-TOOL-001 | Windows capabilities are risk-tiered before implementation | PRODUCT, SECURITY | #9 |
+| VRZ-TOOL-001 | host OS capabilities through per-platform adapters are risk-tiered before implementation | PRODUCT, SECURITY | #9 |
 | VRZ-WEB-001 | Web content is untrusted and cannot change policy or trigger tools directly | INTEGRATIONS, SECURITY | #15 |
 | VRZ-WEB-002 | Network and external data sharing are capability-scoped and disclosed | INTEGRATIONS, SECURITY | #15, #18 |
 
@@ -59,7 +59,7 @@
 | ID | Requirement | Specification | Issue |
 |---|---|---|---|
 | VRZ-SEC-001 | Nodecode's lack of built-in sandbox is explicitly accounted for | SECURITY | #22 |
-| VRZ-SEC-002 | A Windows-enforced isolation boundary blocks prohibited direct access by Nodecode/Cells | SECURITY, TESTING | #4, #22 |
+| VRZ-SEC-002 | A OS-enforced isolation boundary on each target platform blocks prohibited direct access by Nodecode/Cells | SECURITY, TESTING | #4, #22 |
 | VRZ-SEC-003 | Host automation remains disabled until isolation passes denial tests | SECURITY, ROADMAP | #4, #22 |
 | VRZ-SEC-004 | All host side effects pass through Rust policy and a narrow broker | COMPONENTS, SECURITY | #10, #22 |
 | VRZ-SEC-005 | Out-of-boundary and high-impact operations require exact-scope approval | SECURITY | #4, #9 |
@@ -86,7 +86,7 @@
 |---|---|---|---|
 | VRZ-TEST-001 | Functional, integration, end-to-end, security and hardware tests are defined | TESTING | #12 |
 | VRZ-TEST-002 | Nodecode RPC contract, lifecycle and failure paths are tested | TESTING | #12, #21 |
-| VRZ-TEST-003 | Security tests exercise actual Windows isolation, not only mocks | TESTING, SECURITY | #4, #12, #22 |
+| VRZ-TEST-003 | Security tests exercise actual OS isolation on each supported target platform, not only mocks | TESTING, SECURITY | #4, #12, #22 |
 | VRZ-TEST-004 | Speech/model benchmarks have provenance and reproducible metrics | TESTING, VOICE, MODELS | #2, #5, #12 |
 | VRZ-REL-001 | Nodecode/SBCL and Rust host provisioning, update and rollback are specified | ROADMAP, INTEGRATIONS | #13, #21 |
 | VRZ-REL-002 | Install, migration, recovery and uninstall protect user data | DATA, ROADMAP | #13, #20 |

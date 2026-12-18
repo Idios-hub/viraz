@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Viraz documentation
+    url: https://github.com/m-mdy-m/viraz/tree/develop/spec
+    about: Read the current product, architecture, and platform specifications before opening a question.

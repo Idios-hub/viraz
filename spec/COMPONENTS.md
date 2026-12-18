@@ -6,7 +6,7 @@
 
 Interfaces → Rust application API → task coordinator → (Nodecode RPC bridge, data services, voice/provider adapters, policy and broker).
 
-Nodecode may return proposed tool/capability requests. It never receives direct references to Windows executors. Every side effect is revalidated by Rust policy and broker.
+Nodecode may return proposed tool/capability requests. It never receives direct references to platform executors. Every side effect is revalidated by Rust policy and broker.
 
 ## 2. Component catalogue
 
@@ -19,12 +19,12 @@ Nodecode may return proposed tool/capability requests. It never receives direct 
 | Task coordinator | Request tracking, cancellation, deadlines, idempotency references | Permission grants |
 | Nodecode supervisor | Start/attach, readiness, RPC framing, process health, shutdown/restart | Host capability authorization |
 | Nodecode RPC adapter | Translate Nodecode frames/events/commands to Viraz contracts | Trusting unvalidated output |
-| Nodecode Core | Agent turns, sessions, model-facing runtime behavior | Viraz host policy and Windows privileges |
+| Nodecode Core | Agent turns, sessions, model-facing runtime behavior | Viraz host policy and ambient operating-system privileges |
 | Nodecode Cells | Thin Nodecode-native extensions | Sandbox enforcement or privileged OS execution |
 | Policy service | Deterministic allow/deny/approval decisions | Natural-language reasoning |
 | Approval service | Exact-scope user approval, expiry, replay protection | Approving for the user |
 | Host broker | Authenticated bounded capability dispatch | General-purpose shell or ambient authority |
-| Windows executors | One narrow, typed OS action family each | Expanding their permissions |
+| platform executors | One narrow, typed OS action family each | Expanding their permissions |
 | Data service | Settings, tasks, memory, indexes, migrations and retention | Silent memory promotion |
 | Provider adapters | Explicit local/remote provider I/O | Unbounded access to private data |
 | Viraz Skill registry | Workflow metadata, provenance, validation and lifecycle | Granting authority from a manifest |
@@ -116,7 +116,7 @@ A timeout or disconnected RPC stream does not prove that a side effect did not o
 
 ## 9. Process boundaries
 
-Rust and Nodecode are separate runtime processes. That separation improves lifecycle and language independence but is **not** sufficient security isolation. Windows-enforced OS restrictions are required to block direct access. Do not confuse process supervision, a Job Object, a working directory, a Cell manifest or a tool policy with a complete sandbox.
+Rust and Nodecode are separate runtime processes. That separation improves lifecycle and language independence but is **not** sufficient security isolation. OS-enforced restrictions on the active target platform are required to block direct access. Do not confuse process supervision, a Job Object, a working directory, a Cell manifest or a tool policy with a complete sandbox.
 
 ## 10. Invariants
 

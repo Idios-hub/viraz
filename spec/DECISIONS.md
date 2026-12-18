@@ -34,7 +34,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 |---|---|---|---|
 | V-001 | Rust-to-Nodecode RPC bridge | Real Rust POC, one long-lived session, streaming, cancel, restart, protocol compatibility | #21 |
 | V-002 | Nodecode isolation on each OS | OS-enforced boundary, prohibited direct access denied, broker-only capability route | #4, #22 |
-| V-003 | Nodecode installation/distribution | Windows prerequisites, provenance, version pinning, licensing and rollback | #13, #21 |
+| V-003 | Nodecode installation/distribution | per-OS runtime prerequisites, provenance, version pinning, licensing and rollback | #13, #21 |
 | V-004 | Local model strategy | Persian/English tool-use benchmark and measured RAM/VRAM/latency | #5, #12 |
 | V-005 | Persistent storage | cross-platform comparison, migration, encryption and recovery tests | #11, #20 |
 | V-006 | GUI toolkit | Accessibility, resource use, packaging and integration proof | #6, #17 |
@@ -46,7 +46,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 | ID | Proposal | Validation still needed |
 |---|---|---|
 | P-001 | First-run voice state is wake-word OFF, with PTT available after permission. | Onboarding, shortcut and OS permission behavior. |
-| P-002 | Wake-word detection is local. | Windows engine, false-accept rate, CPU/RAM, licensing. |
+| P-002 | Wake-word detection is local. | compatible engines per OS, false-accept rate, CPU/RAM, licensing. |
 | P-003 | Local model providers are preferred; remote providers are explicit opt-in. | Data-flow and user experience. |
 | P-004 | Keep one Nodecode organism with multiple logical sessions initially. | Confirm upstream session model and measure resource use. |
 | P-005 | Begin text-first; add read-only capabilities after isolation; then PTT; later GUI/wake-word and broader automation. | Release sequencing. |
@@ -54,7 +54,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 
 ## Open technology decisions
 
-- Which Windows OS isolation approach is usable and strong enough for Nodecode and Cells?
+- Which OS-specific isolation approaches are usable and strong enough for Nodecode and Cells on each target platform?
 - Does Nodecode provide a stable SDK/library in addition to RPC, and what is its compatibility policy?
 - How will Nodecode/SBCL be installed, provisioned and updated on Windows, Linux, and macOS?
 - Which GUI toolkit and desktop process model?
@@ -62,7 +62,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 - Which microphone capture, PTT shortcut, wake-word, STT and TTS providers?
 - Which local LLM and embedding models meet quality/resource budgets?
 - Which credential store and encryption/recovery strategy?
-- Which Windows installer and update mechanism?
+- Which installer and update mechanism should each target OS use?
 
 ## Decision record template
 

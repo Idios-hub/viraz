@@ -32,7 +32,7 @@ A Nodecode Cell is not the same thing as a Viraz Skill. A Cell extends Nodecode 
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Planned repository structure and ordered build sequence |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Rust host, Nodecode Core, RPC, trust and process boundaries |
 | [COMPONENTS.md](COMPONENTS.md) | Service responsibilities, contracts, events, broker and task lifecycle |
-| [SECURITY.md](SECURITY.md) | Threat model, Windows isolation, permissions, approvals, fail-closed rules |
+| [SECURITY.md](SECURITY.md) | Threat model, per-OS isolation, permissions, approvals, fail-closed rules |
 | [INTEGRATIONS.md](INTEGRATIONS.md) | Nodecode integration, providers, external data flows and network permissions |
 | [MODELS.md](MODELS.md) | Hybrid AI strategy, model ownership, resource policy and evaluation |
 | [VOICE.md](VOICE.md) | Audio ownership, wake-word, PTT, STT and TTS |
@@ -52,7 +52,7 @@ A Nodecode Cell is not the same thing as a Viraz Skill. A Cell extends Nodecode 
 2. Nodecode and model output are untrusted with respect to host authority.
 3. All host side effects pass through Rust policy and a narrow broker.
 4. Nodecode and Cells never receive implicit access to unrestricted host resources.
-5. No host automation is enabled until actual Windows isolation has been tested.
+5. No host automation is enabled on a platform until its actual OS-enforced isolation has been tested.
 6. Unknown, stale, malformed, or mismatched authorization fails closed.
 7. No raw audio retention or remote transmission by default.
 8. A Nodecode Cell is not a sandbox; a manifest is not a permission grant.

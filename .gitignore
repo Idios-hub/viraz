@@ -76,3 +76,11 @@ secrets/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# PSX / GIX local state
+/.psx/
+.psx-project.yml
+
+# Test and tool output
+/coverage/
+/.cache/

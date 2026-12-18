@@ -37,7 +37,7 @@ Embeddings are a separate retrieval capability. They do not execute agent turns 
 
 ## 4. Resource policy
 
-The current development target reported for feasibility is Windows 10, Quadro P1000 with 4 GB VRAM and 32 GB RAM. This is not a guarantee of compatibility for every current inference runtime.
+One reported development benchmark host is Windows 10 with a Quadro P1000 (4 GB VRAM) and 32 GB RAM. This is a hardware baseline for measurements, not the product's platform target or a compatibility guarantee. Equivalent workload measurements are still required on Linux and macOS.
 
 Measure:
 - Cold startup and model loading.
@@ -88,7 +88,7 @@ Every candidate passes artifact/license checks, data-provenance checks, reproduc
 
 ## 9. Open decisions
 
-- Which Nodecode-supported model providers work best on the target Windows machine?
+- Which Nodecode-supported providers work best on the measured hardware, and what differs across Windows, Linux, and macOS?
 - What is the Rust/Nodecode provider configuration and credential boundary?
 - Do any auxiliary small models measurably help?
 - Which embedding model/index is appropriate?

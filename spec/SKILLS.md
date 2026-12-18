@@ -22,7 +22,7 @@ Critical constraints:
 - A Cell runs inside Nodecode and inherits the Nodecode process's authority.
 - A Cell is not a sandbox, container or privilege boundary.
 - A Cell is not a Rust crate or a Viraz Skill.
-- Cells must not own privileged Windows execution, credentials or authorization.
+- Cells must not own privileged host execution, credentials or authorization.
 - Any Cell code is untrusted relative to the host and must remain inside the externally enforced Nodecode isolation boundary.
 
 See SECURITY.md and Issue #22.
@@ -36,8 +36,8 @@ See SECURITY.md and Issue #22.
 | User-facing reusable workflows | Viraz Skills |
 | Capability registry and typed schemas | Rust Viraz Host |
 | Permission, approval and audit | Rust Viraz Host |
-| Windows OS operations | Narrow Rust broker/executors |
-| Isolation enforcement | Windows OS boundary, verified by Viraz |
+| host OS operations | Narrow Rust broker/executors |
+| Isolation enforcement | per-platform OS isolation boundary, verified by Viraz |
 | Skill/Cell lifecycle UI and provenance | Rust Viraz Host |
 
 Do not create a Cell for a capability that belongs in a Rust OS platform adapter. Do not put an authorization rule inside a Cell and treat it as enforcement.

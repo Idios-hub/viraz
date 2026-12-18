@@ -1,0 +1,20 @@
+# Normalize text files across Windows, Linux, and macOS.
+* text=auto
+
+# Repository text is LF-terminated.
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.rs text eol=lf
+*.sh text eol=lf
+
+# Preserve binary artifacts.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.gguf binary
