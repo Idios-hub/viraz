@@ -4,9 +4,9 @@
 
 ## 1. Product baseline
 
-Viraz is one personal Windows-first assistant with three interfaces: voice, desktop and CLI. Persian and English are first-class, including mixed-language technical conversation.
+Viraz is one cross-platform personal assistant for Windows, Linux, and macOS, with three peer interfaces: voice, desktop, and CLI. Persian and English are first-class, including mixed-language technical conversation.
 
-The selected system direction is a Rust application host connected to the real upstream Nodecode Core as its agent runtime. Nodecode handles agent turns; Rust owns product services, data, policy, approvals and Windows execution. The integration is not yet validated.
+The selected system direction is a Rust application host connected to the real upstream Nodecode Core as its agent runtime. Nodecode handles agent turns; Rust owns product services, data, policy, approvals, and host capabilities through per-OS adapters. The integration is not yet validated.
 
 ## 2. Core user experience
 
@@ -58,7 +58,7 @@ Capability groups:
 6. Desktop control center.
 7. Reviewed Skills and minimal Nodecode Cells.
 8. Web, reminders and selected integrations.
-9. Optional wake-word and explicitly approved side-effecting Windows actions.
+9. Optional wake-word and explicitly approved side-effecting host operations, subject to the isolation and permission gates of each target OS.
 
 ## 5. Safety and approval behavior
 

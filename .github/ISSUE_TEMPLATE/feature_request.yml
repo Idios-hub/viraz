@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a capability, workflow, or product improvement.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and intended outcome
+      description: What user problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Platform scope
+      multiple: true
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Shared / platform-independent
+  - type: textarea
+    id: security
+    attributes:
+      label: Permission and security impact
+      description: Could this access files, processes, devices, credentials, or networks?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

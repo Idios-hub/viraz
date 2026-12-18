@@ -13,7 +13,7 @@ Viraz is one cross-platform personal assistant presented through voice, desktop 
 **Viraz Host (Rust)**
 - Owns application lifecycle, configuration, local user state and shutdown.
 - Owns interface adapters and shared application/task contracts.
-- Owns deterministic Windows capabilities and external provider adapters that belong to the product.
+- Owns deterministic host capabilities through platform adapters and external provider adapters that belong to the product.
 - Owns policy, approval, broker dispatch, audit and data lifecycle.
 - Owns resource limits, concurrency, cancellation and process supervision.
 - Does not reimplement Nodecode's agent loop.
@@ -36,7 +36,7 @@ Viraz is one cross-platform personal assistant presented through voice, desktop 
 - Extend Nodecode using its native Cell mechanism.
 - Are limited to thin Viraz-specific commands/hooks and integration glue.
 - Execute inside Nodecode and inherit its authority.
-- Are not used as a host-security boundary or as privileged Windows executors.
+- Are not used as a host-security boundary or as privileged host executors.
 
 ## 2. Independent agent semantics
 
@@ -75,7 +75,7 @@ CLI Adapter ────┘                    │
                                            Nodecode Cells
 ~~~
 
-The diagram shows logical boundaries, not yet a final process topology. The Nodecode side must be placed behind an externally enforced Windows boundary before it receives access to any sensitive host resource.
+The diagram shows logical boundaries, not yet a final process topology. The Nodecode side must be placed behind an externally enforced OS-specific isolation boundary before it receives access to any sensitive host resource.
 
 ## 4. Nodecode integration
 
@@ -88,7 +88,7 @@ The first integration direction is the upstream long-lived RPC interface:
 - stdout is protocol-only; stderr is diagnostics. Protocol contamination must be treated as an error.
 - The supervisor owns readiness, timeouts, backpressure, shutdown and restart policy.
 
-A native Rust SDK or safe embeddable library is not assumed to exist. Issue #21 must verify the supported API, protocol stability, Windows packaging, Cell extension compatibility and version policy. Pin a known Nodecode revision/release after the proof.
+A native Rust SDK or safe embeddable library is not assumed to exist. Issue #21 must verify the supported API, protocol stability, runtime provisioning and packaging on each target OS, Cell extension compatibility and version policy. Pin a known Nodecode revision/release after the proof.
 
 ## 5. Request and execution flow
 
@@ -112,11 +112,11 @@ Nodecode can reason and propose. It cannot authorize itself or invoke arbitrary 
 - **Rust to Nodecode:** process/RPC boundary; treat all Nodecode output as untrusted proposals.
 - **Nodecode to Cells:** same-process extension boundary, not a security boundary.
 - **Nodecode to host broker:** narrow, authenticated, typed IPC only; only available after external isolation proof.
-- **Rust broker to Windows:** OS-specific execution boundary with per-capability scopes and denial tests.
+- **Rust broker to platform adapters:** OS-specific execution boundary with per-capability scopes and denial tests.
 - **Provider/network:** remote content and responses are untrusted; network grants are separate from filesystem grants.
 - **Persistent data:** category-specific access, retention, encryption and deletion.
 
-The most important constraint is that Nodecode has no built-in sandbox. A process running under the user's unrestricted Windows account can potentially use that account's authority directly. Merely placing a Rust approval check in front of intended tool calls does not block direct filesystem/process/network access. See SECURITY.md and Issue #22.
+The most important constraint is that Nodecode has no built-in sandbox. A process running under the user's unrestricted user account on the target OS can potentially use that account's authority directly. Merely placing a Rust approval check in front of intended tool calls does not block direct filesystem/process/network access. See SECURITY.md and Issue #22.
 
 ## 7. AI strategy
 
@@ -137,9 +137,9 @@ Nodecode owns its native runtime state/session artifacts as required by upstream
 
 ## 9. cross-platform requirements
 
-Validate on the supported each supported operating system:
+Validate independently on Windows, Linux, and macOS:
 - Nodecode and SBCL installation, launch and process supervision.
-- Required Git for Windows/runtime prerequisites for the selected Nodecode version.
+- Required platform-native runtime prerequisites for the selected Nodecode version.
 - Isolation, user/account ACLs, child-process restrictions, network restrictions and broker IPC.
 - Microphone, global PTT shortcut, audio devices and desktop startup.
 - Resource ceilings for Nodecode, models, voice and concurrent sessions.
@@ -161,7 +161,7 @@ An isolation method is not selected until its actual boundary and usability with
 
 The Rust host is shared across all target operating systems. Platform-dependent behavior is exposed through stable Rust traits/contracts and implemented by isolated adapters: Windows, Linux, and macOS. These are target boundaries, not files that already exist. Start with a shared viraz-platform abstraction and add per-OS implementations as each capability is designed and tested. Do not create empty platform crates prematurely.
 
-Nodecode/SBCL availability, packaging, RPC behavior, and Cell compatibility must be verified separately on all three operating systems. Windows support does not imply Linux or macOS support.
+Nodecode/SBCL availability, packaging, RPC behavior, and Cell compatibility must be verified separately on all three operating systems. Validation on one operating system does not establish support on the others.
 
 ## Security parity and release gates
 

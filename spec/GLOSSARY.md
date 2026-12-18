@@ -2,7 +2,7 @@
 
 | Term | Meaning |
 |---|---|
-| Viraz Host | Rust application and shared services that own product lifecycle, policy, data, interfaces and Windows capabilities. |
+| Viraz Host | Rust application and shared services that own product lifecycle, policy, data, interfaces and host capabilities through platform adapters. |
 | Nodecode Core | The real upstream Nodecode agent runtime, retained as an external dependency rather than copied or reimplemented. |
 | Nodecode RPC bridge | Rust supervisor/adapter for the supported Nodecode process communication protocol. |
 | Nodecode organism | The running Nodecode runtime process/session environment. |

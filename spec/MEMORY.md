@@ -57,7 +57,7 @@ Deletion covers derived indexes and caches according to policy. Backups have sep
 - Encrypt sensitive local data at rest where feasible; validate key management.
 - Redact secrets from logs.
 - Do not send memory to a remote provider unless data-flow policy allows it.
-- Memory never grants tool permission or bypasses the Windows isolation boundary.
+- Memory never grants tool permission or bypasses the OS isolation boundary on the active platform.
 - Nodecode runtime history must not silently become durable memory or training data.
 
 ## 8. Open decisions

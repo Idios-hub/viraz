@@ -7,7 +7,7 @@
 Viraz integrates two different things:
 
 1. **Agent runtime:** the real upstream Nodecode Core, managed as a separate process and connected through its supported RPC interface.
-2. **Capability providers:** local and remote services for speech, embeddings, web, weather, Windows operations, notifications and other bounded features.
+2. **Capability providers:** local and remote services for speech, embeddings, web, weather, host OS operations, notifications and other bounded features.
 
 These layers have different authority and lifecycle requirements.
 
@@ -38,14 +38,14 @@ Cells:
 - Are not sandboxed plugins.
 - Run with Nodecode's process authority.
 - Must be version-pinned, reviewed and compatible with the supported Nodecode release.
-- Must not own privileged Windows execution or receive ambient credentials.
+- Must not own privileged host execution or receive ambient credentials.
 - May communicate with a narrow Rust broker only after external OS isolation is proven.
 
 Cell lifecycle and Viraz Skills are described in SKILLS.md.
 
 ## 4. Provider categories
 
-### Windows host adapters
+### Platform host adapters (Windows, Linux, and macOS)
 Start with read-only information such as system details and bounded process inspection. File and process operations use explicit scopes. All side effects pass through policy and broker.
 
 ### LLM and Nodecode model providers
@@ -109,7 +109,7 @@ Pages, snippets, files, provider results and imported Cell/Skill artifacts are d
 
 ## 10. Open questions and tracking
 
-- Nodecode SDK/RPC compatibility, Windows prerequisites and distribution: #21 and #13.
-- Windows isolation and broker boundary: #4 and #22.
+- Nodecode SDK/RPC compatibility, runtime prerequisites on each target OS and distribution: #21 and #13.
+- OS-specific isolation and broker boundary on each target platform: #4 and #22.
 - Local model/provider strategy: #5 and #18.
 - Web, reminders and credentials: #15, #16 and #18.

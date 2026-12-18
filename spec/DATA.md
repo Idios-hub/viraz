@@ -4,7 +4,7 @@
 
 ## 1. Storage principles
 
-Keep user data under user control and separate operational state, conversations, durable memory, indexed sources, tasks, approvals, Skills, provider metadata, Nodecode references and audit. Do not select a database without testing Windows durability, concurrency, migration, encryption, backup and resource footprint.
+Keep user data under user control and separate operational state, conversations, durable memory, indexed sources, tasks, approvals, Skills, provider metadata, Nodecode references and audit. Do not select a database without test durability, concurrency, migration, encryption, backup and resource footprint independently on each target OS.
 
 ## 2. Logical data domains
 
@@ -74,7 +74,7 @@ Detect incomplete writes, schema mismatch, corrupted indexes, invalid backups an
 - Embedded database and full-text/vector index?
 - Which Nodecode runtime state is required to preserve across restarts?
 - Should Nodecode's native state be backed up with Viraz or managed separately?
-- Which Windows credential store/encryption strategy?
+- Which credential-store and key-management strategy should each supported operating system use?
 - Retention defaults and deletion guarantees?
 - Is multi-device sync in scope?
 

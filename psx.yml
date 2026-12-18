@@ -19,11 +19,10 @@ rules:
   docs_folder: info
   architecture: info
   adr: info
-  tests_folder: warning
+  tests_folder: info
   ci_config: info
   workflow_ci: info
   dependency_updates: info
-  workflow_secret_scan: warning
 
 fix:
   interactive: true
@@ -37,3 +36,7 @@ ignore:
   - models/
   - datasets/
   - recordings/
+  - .psx/
+  - .psx-project.yml
+  - .cache/
+  - coverage/

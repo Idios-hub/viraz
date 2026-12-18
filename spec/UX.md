@@ -4,7 +4,7 @@
 
 ## 1. Experience model
 
-Voice, desktop and CLI are peer interfaces. Conversation, task state, approvals, settings, memory and permissions are shared. Interfaces do not implement their own policy or call Windows executors directly.
+Voice, desktop and CLI are peer interfaces. Conversation, task state, approvals, settings, memory and permissions are shared. Interfaces do not implement their own policy or call platform executors directly.
 
 ## 2. Conversation flow
 

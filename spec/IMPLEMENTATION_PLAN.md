@@ -80,14 +80,16 @@ viraz/
 │   └── platform/
 ├── tools/                         # Developer tooling; never runtime authority
 ├── packaging/
-│   └── windows/
+│   ├── windows/
+│   ├── linux/
+│   └── macos/
 └── spec/
     └── ...
 ~~~
 
 ### Initial workspace rule
 
-The first Rust code should be a small workspace around only the proven boundaries: application/domain contracts, Nodecode RPC adapter, and policy/broker interfaces. Split out data, Windows, CLI, desktop, voice and provider crates when their APIs are sufficiently clear and independently testable. Avoid premature micro-crates and avoid creating an empty architecture for features not yet designed.
+The first Rust code should be a small workspace around only the proven boundaries: application/domain contracts, Nodecode RPC adapter, and policy/broker interfaces. Split out data, platform-specific adapters, CLI, desktop, voice and provider crates when their APIs are sufficiently clear and independently testable. Avoid premature micro-crates and avoid creating an empty architecture for features not yet designed.
 
 The Nodecode runtime is an external upstream dependency. Do not vendor its source into this repository. The distribution strategy must pin a known version and verify provenance, license, runtime prerequisites and compatibility.
 
@@ -105,7 +107,7 @@ The Nodecode runtime is an external upstream dependency. Do not vendor its sourc
 
 **Work:**
 - Pin a candidate upstream Nodecode revision.
-- Verify Windows prerequisites and launch behavior.
+- Verify runtime prerequisites on each target OS and launch behavior.
 - Build a tiny Rust process supervisor for one long-lived RPC connection.
 - Validate JSON-lines framing, stdout/stderr separation, session replay, streaming events, cancellation, interruption, state reads, process exit and restart.
 - Ask upstream maintainers about stable API/SDK, Cell compatibility and supported versioning.
@@ -117,18 +119,18 @@ The Nodecode runtime is an external upstream dependency. Do not vendor its sourc
 
 **Tracking:** Issue #21.
 
-### Step 2 — Windows security and isolation feasibility
+### Step 2 — Cross-platform OS security and isolation feasibility
 
 Run in parallel with Step 1, but keep privileged automation disabled.
 
 **Work:**
 - Threat-model Nodecode eval, Cells, model-generated code, child processes, credentials, filesystem and network.
-- Evaluate Windows-enforced isolation options and their communication constraints with the Rust host.
+- Evaluate OS-enforced isolation on each target platform options and their communication constraints with the Rust host.
 - Build a minimal denial-path prototype: Nodecode must not read or modify prohibited host data or launch prohibited processes directly.
 - Verify that only explicit, bounded broker requests can reach approved capabilities.
 - Test failure and degraded-isolation behavior.
 
-**Exit:** a real OS-enforced boundary is demonstrated on each target OS. If this cannot be proven, keep Nodecode limited to a no-host-authority environment and defer automation.
+**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. If one platform cannot pass, keep host automation disabled on that platform and defer only its privileged adapters.
 
 **Tracking:** Issues #4 and #22.
 
@@ -228,7 +230,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 
 ### Step 11 — Wake-word and broader approved automation
 
-**Work:** optional local wake-word, false-trigger testing, reviewed write operations, process actions and other Windows capabilities. Require exact approval for out-of-boundary and high-impact operations.
+**Work:** optional local wake-word, false-trigger testing, reviewed write operations, process actions and other host OS capabilities through platform adapters. Require exact approval for out-of-boundary and high-impact operations.
 
 **Exit:** wake-word is visibly opt-in; PTT remains independent; destructive operations are guarded; duplicate execution and direct-access bypass tests pass.
 
@@ -258,14 +260,14 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 - Voice and GUI are later adapters, not separate cores.
 - Do not train a custom model before measuring the baseline.
 - Do not build a large skill ecosystem before the capability broker and isolation model work.
-- Do not select database, GUI toolkit, audio framework or installer by preference alone; use a Windows proof and record the result.
+- Do not select database, GUI toolkit, audio framework or installer by preference alone; use a reproducible native proof on each target OS and record the result.
 
 ## 5. Definition of done for the product
 
 Viraz is ready for its first stable release only when:
 - CLI, desktop and voice use the same Rust services and policy.
 - Real Nodecode Core integration is version-pinned, supervised and tested.
-- The Nodecode authority boundary is externally enforced and verified on supported Windows systems.
+- The Nodecode authority boundary is externally enforced and verified on supported each supported target OS.
 - Host tools are typed, scoped, auditable, cancellable and fail closed.
 - Memory/data lifecycle, migration, backup and recovery are tested.
 - Persian/English text and speech workflows meet documented quality thresholds.
@@ -275,7 +277,7 @@ Viraz is ready for its first stable release only when:
 
 ## 6. Immediate next action
 
-Start with the paired feasibility work in Issues #21 and #22. Do not begin broad application implementation until the team knows how Rust will supervise the real Nodecode runtime and whether Windows can enforce the required authority boundary.
+Start with the paired feasibility work in Issues #21 and #22. Do not begin broad application implementation until the team knows how Rust will supervise the real Nodecode runtime and whether each target OS can enforce the required authority boundary.
 
 ## Cross-platform delivery rule
 
