@@ -1,0 +1,15 @@
+# NOTICE
+
+## Third-party inspiration acknowledgements
+
+Viraz's product direction and design exploration have been informed in part by reviewing the following projects:
+
+- [Thoth](https://github.com/zeroitp/Thoth) — ideas around local-first personal AI assistance, memory, tools, and user-controlled workflows.
+- [Dodaios](https://github.com/INTECHNetworks/Dodaios-Dodaios) — ideas and approaches explored in the context of personal AI assistants and agent-oriented workflows.
+- [Row-Bot](https://github.com/siddsachar/row-bot) — ideas around multimodal interaction, voice, tools, integrations, and extensible assistant workflows.
+
+These acknowledgements describe conceptual and product inspiration only. They do not state or imply that Viraz incorporates source code from these projects, is a derivative of them, is endorsed by their authors, or is affiliated with their maintainers.
+
+At the time this notice was prepared, each referenced repository published its own `LICENSE` file identifying Apache License 2.0. Those upstream licenses apply to their respective projects and do not, by themselves, grant rights to Viraz or change Viraz's license.
+
+Any future incorporation or adaptation of third-party source code must be reviewed separately, with the applicable license, copyright notices, attribution requirements, and other conditions preserved. This notice is informational and does not modify the terms of the Viraz `LICENSE`.
