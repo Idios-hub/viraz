@@ -18,6 +18,18 @@ Viraz is specification-first. Until the implementation foundation exists, contri
 - Never bypass the Rust policy/broker path or weaken OS isolation.
 - Do not enable host automation before the relevant OS security tests pass.
 
+## Branch flow
+
+**Use main as the only active integration target.** Open pull requests against main, not develop.
+
+- Start feature work with gix feature start NAME; it branches from main.
+- Start fixes with gix bugfix start NAME; they also branch from main.
+- Finish feature and bugfix branches with the matching gix ... finish command; both merge only into main.
+- Hotfix and release branches also start from and finish into main. Release/hotfix finish may create an annotated tag when requested.
+- Do not merge topic branches into develop, target develop in pull requests, or run a sync that brings topic branches into develop.
+
+The existing develop branch is retained as a legacy reference only. It is not part of the active contribution flow and is not an integration destination. The source of truth is .gix/config; see [Branching](docs/BRANCHING.md).
+
 ## Validation
 
 For documentation-only changes, check links, terminology, and consistency with accepted decisions. Once code exists, run formatting, linting, unit tests, contract tests, and the relevant platform-specific integration/security tests. Record exact commands, OS versions, and results in the pull request.

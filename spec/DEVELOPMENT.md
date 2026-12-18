@@ -32,12 +32,11 @@ Use the real upstream Nodecode Core via its documented RPC boundary. Pin the tes
 
 Record exact OS, toolchain versions, commands, and outcomes. Separate not run, failed, passed, and not applicable. Never describe an unexecuted check as verified.
 
-
 ## Repository tooling
 
 ### PSX
 
-The repository includes a project-structure configuration in psx.yml. GitHub Actions runs the official PSX release on Windows, Linux, and macOS. This job validates repository structure only; it is not evidence that the Rust host, Nodecode runtime, or platform security boundaries work. Run locally when PSX is installed:
+The repository includes a project-structure configuration in psx.yml. GitHub Actions runs the official PSX release on Windows, Linux, and macOS. This job validates repository structure only; it is not evidence that the Rust host, Nodecode runtime, or platform security boundaries work.
 
 - psx check — inspect repository structure without changing files.
 - psx explain RULE — inspect a rule and its expected paths.
@@ -47,17 +46,19 @@ Review the preview before running psx fix. Do not use --force against existing p
 
 ### GIX
 
-GIX is already initialized in this repository: .gix/config defines main as the stable branch and develop as the integration branch, and both branches exist. Do not rerun gix flow init just to refresh this configuration; review the existing file instead. Topic branches are created from develop, except hotfix branches, which start from main.
+GIX is initialized in this repository. main is the only active integration and stable target. All topic branch kinds — feature, bugfix, hotfix, and release — start from and finish into main.
+
+The existing develop branch is retained as a legacy reference only. It is not a PR target, merge destination, or autosync target. Do not merge topic branches into it.
 
 Useful commands:
 
 - gix doctor — diagnose repository and flow configuration; read-only.
 - gix status — inspect the current branch and working tree.
+- gix config list — inspect the active flow configuration.
 - gix list --tree — inspect the configured branch tree.
-- gix feature start NAME — start a feature branch.
-- gix feature finish NAME — merge a completed feature into develop.
-- gix bugfix start NAME / finish NAME — manage bug fixes.
-- gix release start VERSION / finish VERSION --tag VERSION — prepare and finish a release.
-- gix hotfix start NAME / finish NAME --tag VERSION — handle urgent production fixes.
+- gix feature start NAME / gix feature finish NAME — manage feature work against main.
+- gix bugfix start NAME / gix bugfix finish NAME — manage fixes against main.
+- gix release start VERSION / gix release finish VERSION --tag VERSION — prepare and finish a release on main.
+- gix hotfix start NAME / gix hotfix finish NAME --tag VERSION — manage urgent fixes on main.
 
-Keep ordinary source commits as Git commits. GIX manages the branch flow; it does not replace Git.
+Keep ordinary source commits as Git commits. GIX manages the branch flow; it does not replace Git. The canonical policy is in docs/BRANCHING.md.
