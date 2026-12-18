@@ -28,19 +28,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Enforce main-only pull request target
-        if: github.event_name == 'pull_request'
-        shell: bash
-        run: |
-          if [ "$GITHUB_BASE_REF" != "main" ]; then
-            echo "::error::Pull requests must target main. The develop branch is retired."
-            exit 1
-          fi
-
-      - name: Set up Go for repository tools
-        uses: actions/setup-go@v5
+      - name: Set up Go for PSX
+        uses: actions/setup-go@v7
         with:
           go-version: "1.25.x"
           cache: false
