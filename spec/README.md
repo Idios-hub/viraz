@@ -4,6 +4,8 @@
 
 ## 1. Product and architecture baseline
 
+**Cross-repository implementation parent:** [IDIOS + Shelf + Viraz delivery roadmap](https://github.com/Idios-hub/spec/issues/4). Viraz's implementation phases are coordinated with IDIOS #170 and Shelf #76.
+
 Viraz is a cross-platform personal assistant with three peer interfaces: voice, desktop, and CLI. Persian and English are first-class.
 
 The selected architecture is:
@@ -13,7 +15,7 @@ The selected architecture is:
 - **Nodecode RPC is the initial integration direction.** A long-lived RPC connection is preferred over starting one runtime per prompt. The protocol, runtime startup, distribution, and compatibility on all target operating systems must be proven in Issue #21.
 - **Nodecode Cells are narrow extensions.** They can provide Nodecode-native commands/hooks, but run with the authority of the Nodecode process. They are not a sandbox and must not perform privileged host operations.
 - **Hybrid AI is the strategy.** LLMs handle natural-language understanding, reasoning, and language generation. Deterministic Rust services handle policy, validation, execution, scheduling, and state.
-- **Security is externally enforced.** Nodecode has no built-in sandbox. Host automation remains disabled until OS-specific isolation and broker boundaries pass tests on each target platform in Issues #22 and #4.
+- **Security is externally enforced.** Nodecode has no built-in sandbox. No interactive real-Nodecode session or host automation runs on an OS until its OS-specific isolation and broker boundary pass tests (#22 for Windows; #29 for Linux/macOS). A separate process or a text-only UI is not a security boundary.
 
 ## 2. Important terminology and runtime semantics
 
