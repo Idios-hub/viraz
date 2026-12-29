@@ -29,6 +29,21 @@ Upstream references:
 
 Do not fork or copy Nodecode source to avoid integration work. If upstream API changes, adapt the bridge and compatibility tests rather than silently maintaining a private fork.
 
+## 2A. IDIOS workspace integration
+
+IDIOS is a separate product and remains the system of record for its own workspace resources. Viraz is the consumer of the IDIOS host-capability API; it is not the provider of that API.
+
+- The IDIOS-owned capability routes are served by the IDIOS host over authenticated private product IPC, as defined in the canonical Idios-hub/spec Product Integration Contract.
+- Viraz does not query IDIOS databases, import IDIOS private packages, or read workspace files directly.
+- A Viraz session begins with no IDIOS workspace context. Context is attached only after the owner selects exact records/resources and an IDIOS-hosted grant is created.
+- The grant is bound to the authenticated Viraz peer, IDIOS workspace profile, Viraz profile, one Viraz session, exact resource/operation scopes, data-classification ceiling, policy generation and expiry. It is revocable. Browser clients never receive the opaque grant handle.
+- Viraz must apply its own policy and approval before requesting an IDIOS operation. IDIOS independently revalidates the grant, resolves the operation in its own registry, recomputes effective classification/risk, applies its own authorization/approval, and executes through the owning IDIOS Application service.
+- A Viraz approval is not IDIOS authorization; an IDIOS grant does not force Viraz to execute a proposed action. Both authorities must allow the action.
+- A timeout or disconnect is not proof that the operation failed. Viraz queries the durable IDIOS operation state before any retry and reuses the same idempotency key for the same intended mutation.
+- Host-capability results are returned as typed, bounded data. They do not give Nodecode a direct channel to the IDIOS host or grant shell/filesystem access.
+
+The IDIOS host-capability API is distinct from Viraz's own platform broker. The Viraz broker owns only Viraz-registered capabilities and Viraz-owned state; IDIOS is the only executor/authority for IDIOS-owned workspace operations.
+
 ## 3. Nodecode Cells
 
 Cells are Common Lisp/ASDF systems loaded into Nodecode. They may provide Viraz-specific Nodecode commands, hooks or thin glue.
