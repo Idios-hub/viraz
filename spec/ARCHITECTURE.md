@@ -166,3 +166,14 @@ Nodecode/SBCL availability, packaging, RPC behavior, and Cell compatibility must
 ## Security parity and release gates
 
 Isolation is OS-specific, not a single cross-platform checkbox. Evaluate and test Windows, Linux, and macOS independently. Candidate mechanisms may include restricted tokens/AppContainer or dedicated accounts on Windows, namespaces/seccomp/cgroups and dedicated users on Linux, and sandbox profiles/seatbelt or app entitlements on macOS. These are candidates only; none is approved by name alone. A platform is not marked supported for host automation until direct filesystem, process, network, child-process, credential and broker-bypass denial tests pass on that platform. If a platform cannot provide the required boundary, keep host automation disabled there.
+
+
+## IDIOS product integration
+
+Viraz is independently distributable and is also integrated into the IDIOS product. IDIOS is an additional host/integration environment, not the owner of the Viraz assistant product. Viraz retains ownership of its assistant identity, interfaces, sessions, orchestration, durable memory, Nodecode runtime supervision, policy, approvals, audit, provider configuration, and assistant data lifecycle.
+
+When integrated, Viraz obtains IDIOS context or requests IDIOS actions only through a versioned public contract. IDIOS remains authoritative for IDIOS workspace records and resource authorization; it executes accepted operations through the owning domain service. Viraz policy/approval and IDIOS resource authorization are complementary checks. No direct database access or private source imports are permitted.
+
+The exact embedded-versus-local-process/IPC composition and identity hand-off remain open. Integration must not bypass Viraz's platform-specific Nodecode isolation requirements or make remote connectivity mandatory for local IDIOS workflows.
+
+See [ADR-0012](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0012-three-product-composition.md).
