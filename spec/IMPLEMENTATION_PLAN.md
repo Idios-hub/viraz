@@ -130,7 +130,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 - Verify that only explicit, bounded broker requests can reach approved capabilities.
 - Test failure and degraded-isolation behavior.
 
-**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. No interactive real-Nodecode session or host automation runs on an OS before its own isolation tests pass. Until then use fixtures or an isolated disposable test environment with no user data, secrets or unrestricted network.
+**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. No interactive model-driven Nodecode session runs on an OS before its own isolation proof passes. No interactive real-Nodecode session or host automation runs on an OS before its own isolation tests pass. Until then use fixtures or an isolated disposable test environment with no user data, secrets or unrestricted network.
 
 **Tracking:** Issues #4 and #22.
 
@@ -144,7 +144,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 - Add health, cancellation, shutdown and redacted diagnostics.
 - Define version compatibility and runtime provisioning.
 
-**Exit:** CLI sends a text turn to real Nodecode, displays streamed output and handles process/runtime failures without mock agent behavior.
+**Exit:** Rust Host/CLI contracts, streaming, cancellation, supervisor and failure behavior pass using test fixtures. Real Nodecode turns are enabled only on operating systems that passed the selected isolation proof; no real session runs on an unproven OS.
 
 **Tracking:** Issues #10, #13, #21.
 
