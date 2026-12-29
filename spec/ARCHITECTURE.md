@@ -118,6 +118,29 @@ Nodecode can reason and propose. It cannot authorize itself or invoke arbitrary 
 
 The most important constraint is that Nodecode has no built-in sandbox. A process running under the user's unrestricted user account on the target OS can potentially use that account's authority directly. Merely placing a Rust approval check in front of intended tool calls does not block direct filesystem/process/network access. See SECURITY.md and Issue #22.
 
+## 6A. IDIOS host-capability boundary
+
+IDIOS owns the IDIOS workspace database and the authorization boundary for IDIOS-owned resources. Viraz is a consumer of that boundary, not a second owner or an alternate executor for IDIOS data.
+
+Keep these two capability authorities distinct:
+
+1. **Viraz platform/product broker:** authorizes and executes only capabilities explicitly owned by Viraz, through Viraz's own policy, broker and platform adapters.
+2. **IDIOS workspace-capability API:** is served and enforced by the IDIOS host over private product IPC. It resolves IDIOS operation IDs and executes them through the owning IDIOS Application service.
+
+For an IDIOS-owned operation, the flow is:
+- A Viraz session starts with no IDIOS workspace context.
+- The owner selects exact records/resources and operation scopes in an IDIOS-controlled surface.
+- IDIOS creates a revocable grant bound to the authenticated Viraz peer, IDIOS workspace profile, Viraz profile, one Viraz session, exact resource/operation scopes, data-classification ceiling, policy generation and expiry. The grant limits access; it does not approve each future operation.
+- Viraz independently evaluates whether the proposed operation is allowed under Viraz policy and whether its approval requirements are met. The exact machine-verifiable hand-off of that decision to IDIOS (or the trusted authenticated-peer assertion model) remains an open contract detail; the grant itself is not proof of an individual action approval.
+- Viraz calls the IDIOS-hosted API over private IPC. IDIOS independently validates peer identity, grant, current resource state, its own operation schema, effective data classification, risk and approval requirements.
+- IDIOS executes the operation through its owning Application service and returns a durable operation identity/state.
+
+Neither authority substitutes for the other. A Viraz approval is not IDIOS permission; an IDIOS grant does not authorize Viraz policy to bypass its own denial. Nodecode output is never a grant or an approval.
+
+The relevant routes are hosted by IDIOS, not Viraz: /v1/integrations/viraz/host/capabilities, /scopes, and /operations. The normative request/operation contract is maintained in the Idios-hub/spec Product Integration Contract. Browser JavaScript never receives the private IPC channel or grant handle.
+
+Viraz must not read IDIOS private databases, import IDIOS private source packages, or obtain a raw workspace directory. A timeout does not imply failure; Viraz queries the durable IDIOS operation state and retries only with the same idempotency key for the same intended mutation.
+
 ## 7. AI strategy
 
 Hybrid means the assistant uses language models for tasks that need language or reasoning and deterministic code for everything that can be handled reliably without inference.
