@@ -2,7 +2,7 @@
 
 > Viraz targets Windows, Linux, and macOS. Security controls and isolation must be proven independently on each operating system; no parity is assumed.
 
-> **Critical gate:** Nodecode has no built-in sandbox. Do not enable privileged or broad host automation until an external OS isolation boundary is demonstrated and denial-path tested.
+> **Critical gate:** Nodecode has no built-in sandbox. Do not start an interactive, model-driven Nodecode session or enable host automation until an external OS isolation boundary is demonstrated and denial-path tested on that OS.
 
 ## 1. Security architecture
 
@@ -140,4 +140,4 @@ Issues #4 and #22 are release-blocking for host automation. Issues #8, #10, #12,
 
 The Windows target uses a unique AppContainer identity with explicitly granted runtime/home directories, no broad network or device capabilities, explicit broker handles, and a Job Object for process-tree/resource limits. The Linux target uses Landlock rulesets for filesystem access, seccomp-BPF, restricted namespaces and resource limits; check the runtime kernel ABI and do not silently skip a rule. The macOS target uses a signed helper embedded in a sandboxed app with the App Sandbox and inheritance entitlements and no extra file/network/device entitlements. All Cells inherit the same restrictions.
 
-Model-driven host automation remains disabled on any platform until the exact packaged runtime passes hostile-process tests. See [NODECODE-ISOLATION.md](NODECODE-ISOLATION.md), [spec ADR-0024](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0024-nodecode-platform-isolation.md), and implementation Issue #22.
+Real model-driven Nodecode sessions and host automation remain disabled on any platform until the exact packaged runtime passes hostile-process tests. See [NODECODE-ISOLATION.md](NODECODE-ISOLATION.md), [spec ADR-0024](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0024-nodecode-platform-isolation.md), and implementation Issue #22.
