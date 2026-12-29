@@ -20,7 +20,7 @@ Consequences:
 - If Nodecode runs with the user's unrestricted OS user identity, it may be able to access that identity's files, processes, environment and network independently of Viraz.
 - A Rust-side policy engine cannot be the sole security boundary while Nodecode has ambient host authority.
 
-Issue #22 must evaluate and prove external OS isolation independently on Windows, Linux, and macOS. Issue #4 defines the broader host threat model. Until that work passes, the Nodecode runtime must not receive access to privileged host capabilities or sensitive user data.
+Viraz's initial Nodecode pin is official upstream v0.1.23 at commit 4512b74b29585f9d1260edfc60c444ddaa99037e. The organization fork is mirror/patch staging only. Issue #22 must prove external OS isolation independently on Windows, Linux, and macOS; Issue #4 owns the broader host threat model. Until the proof passes, Nodecode receives no privileged host capabilities or SENSITIVE user data.
 
 ## 3. Required trust zones
 
@@ -128,6 +128,10 @@ On suspicious behavior, isolation failure or broker protocol violation: deny new
 
 Tests must exercise the actual OS boundary on each supported platform, not only mocked policy functions.
 
-## 12. Related work
+## 12. IDIOS integration
+
+When Viraz is hosted by IDIOS, it remains a separate local runtime and product. IDIOS and Viraz communicate over OS-authenticated private IPC. IDIOS owns workspace records and independently authorizes each host operation. No context is granted by default; exact context is selected and scoped to a session. See [IDIOS-INTEGRATION.md](IDIOS-INTEGRATION.md) and the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
+
+## 13. Related work
 
 Issues #4 and #22 are release-blocking for host automation. Issues #8, #10, #12, #18 and #21 define extension, broker, test, provider and runtime integration requirements.
