@@ -27,7 +27,7 @@ Nodecode remains the actual agent runtime:
 - Nodecode-native evaluation and Cells.
 - Agent-level reasoning, planning and language interaction.
 
-Viraz must not copy Nodecode's implementation or build a parallel agent loop. The initial host integration uses the documented long-lived RPC interface, subject to the proof in Issue #21. Whether an official Rust SDK or embeddable library exists is an explicit upstream compatibility question, not an assumption.
+Viraz must not copy Nodecode's implementation or build a parallel agent loop. The initial host integration uses the documented long-lived RPC interface, subject to the proof in Issue #21. The v1 boundary is the documented long-lived RPC process. A native SDK is not required and is not a v1 blocker.
 
 ### Agent independence
 
@@ -106,16 +106,16 @@ The Nodecode runtime is an external upstream dependency. Do not vendor its sourc
 ### Step 1 — Nodecode integration feasibility spike
 
 **Work:**
-- Pin a candidate upstream Nodecode revision.
+- Use official upstream Nodecode v0.1.23 at commit 4512b74b29585f9d1260edfc60c444ddaa99037e; verify the asset digest against the canonical supply-chain policy.
 - Verify runtime prerequisites on each target OS and launch behavior.
 - Build a tiny Rust process supervisor for one long-lived RPC connection.
 - Validate JSON-lines framing, stdout/stderr separation, session replay, streaming events, cancellation, interruption, state reads, process exit and restart.
-- Ask upstream maintainers about stable API/SDK, Cell compatibility and supported versioning.
+- Validate the documented RPC behavior and Cell compatibility. Do not block v1 on an undocumented embedded SDK.
 - Measure startup and idle memory.
 
-**Not in scope:** host shell access, broad filesystem access, autonomous OS actions, or a production UI.
+**Not in scope:** host shell access, broad filesystem access, autonomous OS actions, or a production UI. This proof must run inside a disposable restricted environment; it must not inherit the developer's user profile, credentials or unrestricted network.
 
-**Exit:** a Rust proof-of-concept talks to the real upstream runtime, performs multiple turns over one connection, handles failures, and documents the stable/unstable protocol surface.
+**Exit:** a Rust proof-of-concept talks to the pinned real upstream runtime inside a disposable restricted environment with no user files, secrets, writable workspace or unrestricted network; it performs multiple turns over one connection, handles failures, and documents the stable/unstable protocol surface.
 
 **Tracking:** Issue #21.
 
@@ -125,12 +125,12 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 
 **Work:**
 - Threat-model Nodecode eval, Cells, model-generated code, child processes, credentials, filesystem and network.
-- Evaluate OS-enforced isolation on each target platform options and their communication constraints with the Rust host.
+- Implement the selected platform mechanisms from spec ADR-0024: Windows AppContainer + Job Object; Linux Landlock + seccomp + restricted namespaces; macOS signed App Sandbox helper.
 - Build a minimal denial-path prototype: Nodecode must not read or modify prohibited host data or launch prohibited processes directly.
 - Verify that only explicit, bounded broker requests can reach approved capabilities.
 - Test failure and degraded-isolation behavior.
 
-**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. If one platform cannot pass, keep host automation disabled on that platform and defer only its privileged adapters.
+**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. No interactive real-Nodecode session or host automation runs on an OS before its own isolation tests pass. Until then use fixtures or an isolated disposable test environment with no user data, secrets or unrestricted network.
 
 **Tracking:** Issues #4 and #22.
 
@@ -255,7 +255,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 ## 4. Critical ordering rules
 
 - Step 1 and Step 2 may be researched in parallel; neither grants host automation.
-- Step 3 can deliver text conversation without host tools.
+- Step 3 may build the CLI and text interface against fake runtimes before isolation, but real Nodecode turns are blocked until the relevant OS isolation proof passes.
 - Step 4 and Step 7 must not expose host actions until Step 2 has passed.
 - Voice and GUI are later adapters, not separate cores.
 - Do not train a custom model before measuring the baseline.
