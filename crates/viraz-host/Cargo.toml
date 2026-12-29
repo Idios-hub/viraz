@@ -1,0 +1,12 @@
+[package]
+name = "viraz-host"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+description = "The Rust application host for the Viraz assistant."
+
+[[bin]]
+name = "viraz"
+path = "src/main.rs"

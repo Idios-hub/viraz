@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/viraz-host"]
+resolver = "3"

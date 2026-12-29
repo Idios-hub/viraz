@@ -1,10 +1,13 @@
 # Changelog
 
-Notable changes to Viraz are recorded here. This project is currently specification-first; implementation and release entries will be added when they are verifiable.
+Notable changes to Viraz are recorded here. Implementation and release claims are limited to behavior that has been verified.
 
 ## [Unreleased]
 
+### Added
+- Introduce the first Rust workspace and a diagnostic-only `viraz` CLI.
+- Add bounded, newline-delimited UTF-8 framing primitives with boundary tests.
+
 ### Changed
-- Establish Windows, Linux, and macOS as equal first-class platform targets.
-- Clarify the shared Rust host, upstream Nodecode Core boundary, and per-OS security gates.
-- Add PSX structure checks and GIX branch-flow documentation.
+- Extend the Windows, Linux, and macOS CI matrix to run Rust formatting, Clippy, tests, and builds.
+- Clarify that Nodecode compatibility, process supervision, IPC, and OS isolation remain unimplemented and unvalidated.

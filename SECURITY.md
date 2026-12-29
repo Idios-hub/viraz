@@ -1,6 +1,6 @@
 # Security Policy
 
-Viraz is specification-first and does not yet ship a production application. Security-sensitive behavior must not be enabled merely because an interface or prototype exists.
+Viraz currently contains only a diagnostic bootstrap CLI and transport-framing primitives; it does not yet ship a production assistant runtime. Nodecode sessions and host operations remain disabled until the required platform isolation proof passes on the relevant operating system.
 
 ## Reporting a vulnerability
 
