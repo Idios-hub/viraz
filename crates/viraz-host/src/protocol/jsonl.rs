@@ -32,7 +32,10 @@ pub fn read_frame<R: BufRead>(
             }
 
             let newline = available.iter().position(|byte| *byte == b'\n');
-            let count = newline.map_or(available.len(), |index| index + 1);
+            let count = match newline {
+                Some(index) => index + 1,
+                None => available.len(),
+            };
 
             if frame.len().saturating_add(count) > max_bytes {
                 return Err(FrameError::FrameTooLarge { max_bytes });
@@ -50,11 +53,11 @@ pub fn read_frame<R: BufRead>(
     }
 
     // The delimiter was observed above, so this pop is guaranteed.
-    frame.pop();
+    let _ = frame.pop();
 
     // Accept CRLF input while exposing a delimiter-free payload to callers.
     if frame.last() == Some(&b'\r') {
-        frame.pop();
+        let _ = frame.pop();
     }
 
     if frame.is_empty() || frame.iter().all(u8::is_ascii_whitespace) {
@@ -148,7 +151,7 @@ impl Error for FrameError {
 mod tests {
     use std::io::{BufReader, Cursor};
 
-    use super::{read_frame, write_frame, FrameError};
+    use super::{FrameError, read_frame, write_frame};
 
     #[test]
     fn reads_multiple_frames_and_accepts_crlf() {
@@ -218,10 +221,7 @@ mod tests {
     #[test]
     fn accepts_a_frame_at_the_exact_wire_limit() {
         let mut reader = BufReader::new(Cursor::new(b"ok\n"));
-        assert_eq!(
-            read_frame(&mut reader, 3).unwrap().as_deref(),
-            Some("ok")
-        );
+        assert_eq!(read_frame(&mut reader, 3).unwrap().as_deref(), Some("ok"));
 
         let mut output = Vec::new();
         write_frame(&mut output, "ok", 3).unwrap();

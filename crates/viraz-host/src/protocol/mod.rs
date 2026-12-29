@@ -5,4 +5,4 @@
 
 mod jsonl;
 
-pub use jsonl::{read_frame, write_frame, FrameError};
+pub use jsonl::{FrameError, read_frame, write_frame};

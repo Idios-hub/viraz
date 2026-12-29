@@ -59,8 +59,16 @@ mod tests {
         let status = HostStatus::current();
 
         assert!(status.to_text().contains("Nodecode: disabled"));
-        assert!(status.to_text().contains("Interactive model sessions: disabled"));
-        assert!(status.to_json().contains("\"interactive_sessions_enabled\": false"));
+        assert!(
+            status
+                .to_text()
+                .contains("Interactive model sessions: disabled")
+        );
+        assert!(
+            status
+                .to_json()
+                .contains("\"interactive_sessions_enabled\": false")
+        );
         assert!(status.to_json().contains("\"state\": \"disabled\""));
     }
 }

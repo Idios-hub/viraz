@@ -35,14 +35,12 @@ fn main() -> ExitCode {
 }
 
 fn print_help() {
-    println!(
-        concat!(
-            "Viraz — local assistant host foundation\n\n",
-            "Usage:\n",
-            "  viraz help\n",
-            "  viraz version\n",
-            "  viraz status [--json]\n\n",
-            "The current build does not launch Nodecode or enable model-driven sessions."
-        )
-    );
+    println!(concat!(
+        "Viraz — local assistant host foundation\n\n",
+        "Usage:\n",
+        "  viraz help\n",
+        "  viraz version\n",
+        "  viraz status [--json]\n\n",
+        "The current build does not launch Nodecode or enable model-driven sessions."
+    ));
 }
