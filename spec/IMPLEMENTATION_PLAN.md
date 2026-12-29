@@ -130,7 +130,7 @@ Run in parallel with Step 1, but keep privileged automation disabled.
 - Verify that only explicit, bounded broker requests can reach approved capabilities.
 - Test failure and degraded-isolation behavior.
 
-**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. No interactive model-driven Nodecode session runs on an OS before its own isolation proof passes. No interactive real-Nodecode session or host automation runs on an OS before its own isolation tests pass. Until then use fixtures or an isolated disposable test environment with no user data, secrets or unrestricted network.
+**Exit:** a real OS-enforced boundary is demonstrated independently on Windows, Linux, and macOS. No interactive model-driven Nodecode session or host automation runs on an OS before its own isolation tests pass. Until then use fixtures or an isolated disposable test environment with no user data, secrets or unrestricted network.
 
 **Tracking:** Issues #4 and #22.
 
