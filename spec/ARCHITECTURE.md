@@ -130,8 +130,8 @@ Keep these two capability authorities distinct:
 For an IDIOS-owned operation, the flow is:
 - A Viraz session starts with no IDIOS workspace context.
 - The owner selects exact records/resources and operation scopes in an IDIOS-controlled surface.
-- IDIOS creates a revocable grant bound to the authenticated Viraz peer, IDIOS workspace profile, Viraz profile, one Viraz session, exact resource/operation scopes, data-classification ceiling, policy generation and expiry.
-- Viraz independently evaluates whether the proposed operation is allowed under Viraz policy and whether its approval requirements are met.
+- IDIOS creates a revocable grant bound to the authenticated Viraz peer, IDIOS workspace profile, Viraz profile, one Viraz session, exact resource/operation scopes, data-classification ceiling, policy generation and expiry. The grant limits access; it does not approve each future operation.
+- Viraz independently evaluates whether the proposed operation is allowed under Viraz policy and whether its approval requirements are met. The exact machine-verifiable hand-off of that decision to IDIOS (or the trusted authenticated-peer assertion model) remains an open contract detail; the grant itself is not proof of an individual action approval.
 - Viraz calls the IDIOS-hosted API over private IPC. IDIOS independently validates peer identity, grant, current resource state, its own operation schema, effective data classification, risk and approval requirements.
 - IDIOS executes the operation through its owning Application service and returns a durable operation identity/state.
 
