@@ -13,7 +13,7 @@ Viraz owns:
 - Provider configuration and provider lifecycle metadata; secrets must use the approved secure-secret mechanism.
 - Policy evaluation, permission grants, approval workflows, and revocation.
 - Audit records, data lifecycle, retention, and export of Viraz-owned data.
-- The narrow host-capability broker and deterministic host operations exposed through explicit capabilities.
+- The Viraz-owned broker and deterministic capabilities that operate on Viraz-owned state or explicitly approved platform capabilities. It does not own or authorize IDIOS workspace operations; those are served and enforced by the IDIOS host.
 - Nodecode provisioning/version pin, process supervision, RPC compatibility bridge, and Nodecode integration lifecycle.
 - Voice/device coordination and platform-specific adapters within the accepted capability policy.
 
@@ -46,7 +46,7 @@ Mandatory safety rules:
 - Any real Nodecode RPC feasibility work before the isolation proof must run only in a disposable restricted environment with no user files, secrets, writable personal workspace, or unrestricted network.
 - Do not provide Nodecode or Cells ambient access to user home directories, credentials, unrestricted process execution, or host network.
 - Nodecode output is a proposal, never an authorization.
-- Every host operation must pass Viraz policy/approval and the relevant host-side authorization boundary.
+- Every Viraz-owned platform operation must pass Viraz policy/approval and its relevant OS enforcement. An IDIOS-owned workspace operation additionally requires an independent grant and authorization decision from the IDIOS host; Viraz must call the IDIOS-hosted API rather than execute that operation itself.
 - Deny unknown capability IDs, unknown fields, malformed requests, stale grants, replayed approvals, and unavailable isolation health.
 - Fail closed when broker, policy, or isolation health is unavailable.
 
