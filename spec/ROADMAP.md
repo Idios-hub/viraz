@@ -39,12 +39,13 @@
 
 ## Phase 3 — Rust application foundation and CLI
 
+- Build the Host/CLI against fake RPC fixtures before isolation; real Nodecode sessions run only after the relevant OS passes Phase 2.
 - Create the minimal Rust workspace.
 - Define app/session/task/event contracts and versioning.
 - Integrate the Nodecode bridge.
 - Implement CLI conversation, streaming, cancellation and diagnostics.
 
-**Exit:** text conversation works through real Nodecode, with process failures handled and no mock runtime.
+**Exit:** Rust Host/CLI contracts, streaming, cancellation, supervisor and failure behavior pass using test fixtures; real Nodecode turns are enabled only on OSes that passed Phase 2 isolation. No real Nodecode session runs on an unproven OS.
 
 **Tracking:** #10, #13, #21.
 
