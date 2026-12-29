@@ -30,6 +30,23 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Rust Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        run: cargo test --workspace --all-targets --locked
+
+      - name: Build Rust workspace
+        run: cargo build --workspace --all-targets --locked
+
       - name: Set up Go for PSX
         uses: actions/setup-go@v7
         with:

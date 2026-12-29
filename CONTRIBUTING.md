@@ -1,6 +1,6 @@
 # Contributing to Viraz
 
-Viraz is specification-first. Until the implementation foundation exists, contributions should improve the architecture, requirements, security model, tests strategy, or reproducible feasibility work without claiming unimplemented behavior.
+Viraz now has a minimal Rust bootstrap foundation. The production assistant runtime, Nodecode RPC integration, product IPC, and OS isolation proofs remain unimplemented or unvalidated. Keep contributions scoped to demonstrated requirements and never describe a prototype as a supported or secure runtime.
 
 ## Before changing files
 
@@ -32,7 +32,14 @@ The existing develop branch is retained as a legacy reference only. It is not pa
 
 ## Validation
 
-For documentation-only changes, check links, terminology, and consistency with accepted decisions. Once code exists, run formatting, linting, unit tests, contract tests, and the relevant platform-specific integration/security tests. Record exact commands, OS versions, and results in the pull request.
+For Rust changes, run:
+
+- `cargo fmt --all -- --check`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo test --workspace --all-targets --locked`
+- `cargo build --workspace --all-targets --locked`
+
+Run the checks on the target operating systems where practical. For documentation-only changes, check links, terminology, and consistency with accepted decisions. Record exact commands, OS versions, and results in the pull request. Never report a test as passing if it was not run.
 
 ## Pull requests
 
