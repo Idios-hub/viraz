@@ -27,7 +27,7 @@ Upstream references:
 - Repository: https://github.com/nodecode-ai/nodecode
 - Documentation: https://nodecode.ai/docs
 
-Do not fork or copy Nodecode source to avoid integration work. If upstream API changes, adapt the bridge and compatibility tests rather than silently maintaining a private fork.
+Use official upstream Nodecode releases pinned by tag, commit, asset and SHA-256 digest. The Idios-hub/nodecode repository is a mirror and temporary patch-staging fork only; it is not the production source of truth and its moving main branch must never be consumed. A fork-only patch requires an explicit Viraz decision, reproducible build, license/NOTICE audit, integrity pin and upstream PR or documented exception. See the [Nodecode Upstream and Fork Policy](https://github.com/Idios-hub/spec/blob/main/docs/architecture/nodecode-supply-chain.md) and [ADR-0022](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0022-nodecode-upstream-and-fork-policy.md).
 
 ## 3. Nodecode Cells
 
@@ -107,9 +107,9 @@ Pages, snippets, files, provider results and imported Cell/Skill artifacts are d
 - Partial results and uncertain execution outcomes are labeled honestly.
 - Nodecode process or RPC failure cannot cause a host-policy bypass.
 
-## 10. Open questions and tracking
+## 10. Validation work and tracking
 
-- Nodecode SDK/RPC compatibility, runtime prerequisites on each target OS and distribution: #21 and #13.
+- The initial compatibility pin is official Nodecode v0.1.23 at commit 4512b74b29585f9d1260edfc60c444ddaa99037e; validate RPC compatibility, runtime prerequisites and distribution on each target OS: #21 and #13.
 - OS-specific isolation and broker boundary on each target platform: #4 and #22.
 - Local model/provider strategy: #5 and #18.
 - Web, reminders and credentials: #15, #16 and #18.
