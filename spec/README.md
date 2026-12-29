@@ -4,6 +4,8 @@
 
 ## 1. Product and architecture baseline
 
+**Cross-repository implementation parent:** [IDIOS + Shelf + Viraz delivery roadmap](https://github.com/Idios-hub/spec/issues/4). Viraz's implementation phases are coordinated with IDIOS #170 and Shelf #76.
+
 Viraz is a cross-platform personal assistant with three peer interfaces: voice, desktop, and CLI. Persian and English are first-class.
 
 The selected architecture is:
@@ -13,7 +15,7 @@ The selected architecture is:
 - **Nodecode RPC is the initial integration direction.** A long-lived RPC connection is preferred over starting one runtime per prompt. The protocol, runtime startup, distribution, and compatibility on all target operating systems must be proven in Issue #21.
 - **Nodecode Cells are narrow extensions.** They can provide Nodecode-native commands/hooks, but run with the authority of the Nodecode process. They are not a sandbox and must not perform privileged host operations.
 - **Hybrid AI is the strategy.** LLMs handle natural-language understanding, reasoning, and language generation. Deterministic Rust services handle policy, validation, execution, scheduling, and state.
-- **Security is externally enforced.** Nodecode has no built-in sandbox. Host automation remains disabled until OS-specific isolation and broker boundaries pass tests on each target platform in Issues #22 and #4.
+- **Security is externally enforced.** Nodecode has no built-in sandbox. No interactive real-Nodecode session or host automation runs on an OS until its OS-specific isolation and broker boundary pass tests (#22 for Windows; #29 for Linux/macOS). A separate process or a text-only UI is not a security boundary.
 
 ## 2. Important terminology and runtime semantics
 
@@ -45,6 +47,8 @@ A Nodecode Cell is not the same thing as a Viraz Skill. A Cell extends Nodecode 
 | [DECISIONS.md](DECISIONS.md) | Accepted direction, proposals, open choices and validation status |
 | [ROADMAP.md](ROADMAP.md) | Phases, dependencies, release gates and exit criteria |
 | [GLOSSARY.md](GLOSSARY.md) | Shared terminology |
+| [IDIOS-INTEGRATION.md](IDIOS-INTEGRATION.md) | Public product boundary, runtime IPC, host capabilities, data ownership, compatibility and failure behavior |
+| [NODECODE-ISOLATION.md](NODECODE-ISOLATION.md) | Selected Windows, Linux and macOS isolation architecture, fail-closed behavior and release gates |
 
 ## 4. Non-negotiable invariants
 
@@ -75,6 +79,10 @@ A GitHub Issue being open or closed does not itself establish that a requirement
 ## 6. Change control
 
 A focused clarification updates its owning document and requirement traceability. A consequential architectural choice receives a decision record with alternatives, rationale, risks, consequences, and validation evidence. Keep one canonical Issue per unit of work; use related-issue links instead of duplicated work items.
+
+## IDIOS product integration
+
+Viraz is integrated into IDIOS as an independently owned product runtime. IDIOS is an additional host, not Viraz's owner or a replacement for the standalone Viraz application. See [IDIOS Integration](IDIOS-INTEGRATION.md) and the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md).
 
 ## Platform and development specifications
 

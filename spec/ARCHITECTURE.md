@@ -166,3 +166,17 @@ Nodecode/SBCL availability, packaging, RPC behavior, and Cell compatibility must
 ## Security parity and release gates
 
 Isolation is OS-specific, not a single cross-platform checkbox. Evaluate and test Windows, Linux, and macOS independently. Candidate mechanisms may include restricted tokens/AppContainer or dedicated accounts on Windows, namespaces/seccomp/cgroups and dedicated users on Linux, and sandbox profiles/seatbelt or app entitlements on macOS. These are candidates only; none is approved by name alone. A platform is not marked supported for host automation until direct filesystem, process, network, child-process, credential and broker-bypass denial tests pass on that platform. If a platform cannot provide the required boundary, keep host automation disabled there.
+
+
+## IDIOS product integration
+
+Viraz remains an independent Rust product and process. IDIOS is an additional host, not a private library dependency or owner of Viraz state.
+
+- IDIOS lazily starts or attaches to the same per-user Viraz runtime/profile used by standalone Viraz.
+- The integration uses HTTP/1.1 semantics over private OS IPC: Unix domain sockets on Linux/macOS and Windows named pipes. OS peer identity/ACLs authenticate the channel; no TCP or LAN product IPC is permitted.
+- IDIOS proxies integrated browser UI/API requests through same-origin routes. The browser never receives an IPC endpoint or process credential.
+- Viraz owns sessions, tasks, memory, policy, approvals, audit and Nodecode; IDIOS owns workspace data and independently authorizes every host capability request.
+- No context is granted by default. Context handles are session-bound, scoped, time-limited and revocable.
+- A Viraz runtime failure disables assistant functionality only; IDIOS and Shelf continue independently.
+
+See [Viraz IDIOS integration](IDIOS-INTEGRATION.md), the canonical [Product Integration Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md), and ADR-0015/ADR-0020 in the spec repository.
