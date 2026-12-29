@@ -32,11 +32,11 @@ Viraz's initial Nodecode pin is official upstream v0.1.23 at commit 4512b74b2958
 
 **Zone D — approved executors:** bounded capability adapters with explicit inputs, least-privilege rights, timeouts, output caps and audit.
 
-The actual deployment of these zones on each target OS remains open until verified.
+The selected target deployment is: Windows AppContainer + Job Object; Linux Landlock + seccomp-BPF + restricted namespaces; macOS signed App Sandbox helper tool. The actual enforcement remains unvalidated until each platform passes real denial-path tests. See [NODECODE-ISOLATION.md](NODECODE-ISOLATION.md) and [spec ADR-0024](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0024-nodecode-platform-isolation.md).
 
 ## 4. Isolation work
 
-Evaluate OS-specific approaches such as restricted accounts and ACLs, Windows AppContainer or other Windows controls, Linux namespaces/seccomp/cgroups, macOS sandbox profiles/seatbelt or entitlements, and a broker communication mechanism. Treat these as candidates, not approved designs. Do not assume one of these is sufficient without testing the exact Nodecode child-process, filesystem and network behavior.
+Implement the selected OS-specific approach: AppContainer + Job Object on Windows; Landlock + seccomp + user/mount/PID/network namespaces on Linux; and a signed App Sandbox helper tool with sandbox inheritance on macOS. Use a private, explicitly passed broker pipe/handle; Nodecode has no direct network access. Do not substitute a weaker account-only or working-directory-only restriction. If the required policy cannot be applied, fail closed. These mechanisms remain unvalidated until real tests pass on each OS.
 
 The proof must demonstrate:
 - Nodecode cannot read prohibited user directories or credentials directly.
@@ -135,3 +135,9 @@ When Viraz is hosted by IDIOS, it remains a separate local runtime and product. 
 ## 13. Related work
 
 Issues #4 and #22 are release-blocking for host automation. Issues #8, #10, #12, #18 and #21 define extension, broker, test, provider and runtime integration requirements.
+
+## Selected platform isolation architecture
+
+The Windows target uses a unique AppContainer identity with explicitly granted runtime/home directories, no broad network or device capabilities, explicit broker handles, and a Job Object for process-tree/resource limits. The Linux target uses Landlock rulesets for filesystem access, seccomp-BPF, restricted namespaces and resource limits; check the runtime kernel ABI and do not silently skip a rule. The macOS target uses a signed helper embedded in a sandboxed app with the App Sandbox and inheritance entitlements and no extra file/network/device entitlements. All Cells inherit the same restrictions.
+
+Model-driven host automation remains disabled on any platform until the exact packaged runtime passes hostile-process tests. See [NODECODE-ISOLATION.md](NODECODE-ISOLATION.md), [spec ADR-0024](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0024-nodecode-platform-isolation.md), and implementation Issue #22.
