@@ -27,6 +27,7 @@
 | D-019 | IDIOS supplies no workspace context by default; Viraz requests exact scoped operations through IDIOS's host capability API. | Viraz policy and IDIOS workspace authorization are separate required checks. |
 | D-020 | Viraz consumes official upstream Nodecode v0.1.23 at commit 4512b74b29585f9d1260edfc60c444ddaa99037e as the initial integration pin. | Idios-hub/nodecode is mirror/patch staging only; never consume a moving fork branch. See spec ADR-0022. |
 | D-021 | The default IDIOS integration uses the same per-profile Viraz runtime as standalone Viraz, started lazily and leased by clients. | No duplicate Viraz DB/session store; IDIOS or Viraz can be unavailable independently. |
+| D-022 | Nodecode isolation uses OS-native enforcement: Windows AppContainer + Job Object; Linux Landlock + seccomp + namespaces; macOS App Sandbox helper with inherited sandbox entitlements. | Selected architecture is documented in NODECODE-ISOLATION.md and spec ADR-0024. Host automation remains disabled on an OS until real denial-path tests pass there. |
 
 ## Cross-platform target
 
@@ -37,7 +38,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 | ID | Direction | Required evidence | Tracking |
 |---|---|---|---|
 | V-001 | Rust-to-Nodecode RPC bridge | Real Rust POC, one long-lived session, streaming, cancel, restart, protocol compatibility | #21 |
-| V-002 | Nodecode isolation on each OS | OS-enforced boundary, prohibited direct access denied, broker-only capability route | #4, #22 |
+| V-002 | Nodecode isolation on each OS | Prove selected OS-native boundary, prohibited direct access denied, broker-only capability route | #4, #22 |
 | V-003 | Nodecode installation/distribution | per-OS runtime prerequisites, provenance, version pinning, licensing and rollback | #13, #21 |
 | V-004 | Local model strategy | Persian/English tool-use benchmark and measured RAM/VRAM/latency | #5, #12 |
 | V-005 | Persistent storage | cross-platform comparison, migration, encryption and recovery tests | #11, #20 |
@@ -58,7 +59,7 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 
 ## Implementation research and validation (not owner-choice blockers)
 
-- Which OS-specific isolation approaches are usable and strong enough for Nodecode and Cells on each target platform?
+- No platform architecture choice remains open: implement and prove the selected Windows/Linux/macOS mechanisms in NODECODE-ISOLATION.md; host automation stays disabled on any OS without proof.
 - None for the initial integration: use the documented long-lived RPC process boundary. A native SDK/library is not required and must not be assumed.
 - Provisioning direction is selected: Viraz downloads only pinned official artifacts, verifies SHA-256/provenance, installs side-by-side, and performs health-tested update/rollback. Per-OS packaging and runtime compatibility remain validation tasks.
 - Which GUI toolkit and desktop process model?
