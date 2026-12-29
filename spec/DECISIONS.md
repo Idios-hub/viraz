@@ -23,6 +23,10 @@
 | D-015 | Host automation remains disabled until external OS-specific isolation is verified. | Nodecode has no built-in sandbox; process separation alone is insufficient. |
 | D-016 | No model, transcript, wake phrase, Cell or Skill can approve its own action. | Approval and enforcement remain outside generated/reasoning code. |
 | D-017 | Memory, Skills/Cells, datasets and model weights have separate lifecycles. | Prevent silent learning and self-promotion. |
+| D-018 | Viraz is integrated into IDIOS as an independently supervised local product runtime over private OS IPC. | Preserve independent product, data, release and failure boundaries; see IDIOS-INTEGRATION.md and spec ADR-0015/0020. |
+| D-019 | IDIOS supplies no workspace context by default; Viraz requests exact scoped operations through IDIOS's host capability API. | Viraz policy and IDIOS workspace authorization are separate required checks. |
+| D-020 | Viraz consumes official upstream Nodecode v0.1.23 at commit 4512b74b29585f9d1260edfc60c444ddaa99037e as the initial integration pin. | Idios-hub/nodecode is mirror/patch staging only; never consume a moving fork branch. See spec ADR-0022. |
+| D-021 | The default IDIOS integration uses the same per-profile Viraz runtime as standalone Viraz, started lazily and leased by clients. | No duplicate Viraz DB/session store; IDIOS or Viraz can be unavailable independently. |
 
 ## Cross-platform target
 
@@ -52,21 +56,21 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 | P-005 | Begin text-first; add read-only capabilities after isolation; then PTT; later GUI/wake-word and broader automation. | Release sequencing. |
 | P-006 | Use Nodecode Cells only where native extension points are necessary. | Exact Cell API and stable compatibility contract. |
 
-## Open technology decisions
+## Implementation research and validation (not owner-choice blockers)
 
 - Which OS-specific isolation approaches are usable and strong enough for Nodecode and Cells on each target platform?
-- Does Nodecode provide a stable SDK/library in addition to RPC, and what is its compatibility policy?
-- How will Nodecode/SBCL be installed, provisioned and updated on Windows, Linux, and macOS?
+- None for the initial integration: use the documented long-lived RPC process boundary. A native SDK/library is not required and must not be assumed.
+- Provisioning direction is selected: Viraz downloads only pinned official artifacts, verifies SHA-256/provenance, installs side-by-side, and performs health-tested update/rollback. Per-OS packaging and runtime compatibility remain validation tasks.
 - Which GUI toolkit and desktop process model?
 - Which storage and search/index technologies?
 - Which microphone capture, PTT shortcut, wake-word, STT and TTS providers?
 - Which local LLM and embedding models meet quality/resource budgets?
-- Which credential store and encryption/recovery strategy?
-- Which installer and update mechanism should each target OS use?
+- Security direction is selected: OS secure storage for provider secrets and product-owned keys; product-owned encrypted SENSITIVE records; normal backups exclude secrets and OS-wrapped keys. Platform adapter tests remain.
+- Update direction is selected: staged side-by-side artifacts, exact version/contract manifest, product-owned migrations, health verification, and rollback to the prior binary. Native packaging details remain platform implementation work.
 
 ## Decision record template
 
-For a consequential choice, record:
+For a consequential change to an accepted direction, record:
 1. Context and constraints.
 2. Realistic alternatives, including defer.
 3. Decision and status.
