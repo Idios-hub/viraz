@@ -46,6 +46,7 @@ A Nodecode Cell is not the same thing as a Viraz Skill. A Cell extends Nodecode 
 | [ROADMAP.md](ROADMAP.md) | Phases, dependencies, release gates and exit criteria |
 | [GLOSSARY.md](GLOSSARY.md) | Shared terminology |
 | [IDIOS-INTEGRATION.md](IDIOS-INTEGRATION.md) | Public product boundary, runtime IPC, host capabilities, data ownership, compatibility and failure behavior |
+| [NODECODE-ISOLATION.md](NODECODE-ISOLATION.md) | Selected Windows, Linux and macOS isolation architecture, fail-closed behavior and release gates |
 
 ## 4. Non-negotiable invariants
 
