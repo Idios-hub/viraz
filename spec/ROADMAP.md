@@ -2,37 +2,38 @@
 
 > Phases are ordered by dependency and evidence, not calendar estimates. A phase is complete only when its exit criteria are demonstrated.
 
-## Phase 0 — Align architecture and specifications
+## Phase 0 — Align architecture and specifications (COMPLETE)
 
-- Record Rust as Viraz Host language.
-- Record the real upstream Nodecode Core as the agent runtime.
-- Define the RPC/process boundary, logical agent independence and Cell/Skill distinction.
-- Define the Nodecode authority risk and security gate.
-- Align requirements and Issue traceability.
+- [x] Record Rust as Viraz Host language.
+- [x] Record the real upstream Nodecode Core as the agent runtime.
+- [x] Define the RPC/process boundary, logical agent independence and Cell/Skill distinction.
+- [x] Define the Nodecode authority risk and security gate.
+- [x] Align requirements and Issue traceability.
+- [x] Pin the initial upstream compatibility baseline and select platform isolation targets in spec ADR-0022/0024.
 
-**Exit:** README and specifications agree; no document assumes Nodecode Cells are sandboxed or the runtime has been implemented.
+**Exit (met):** README and specifications agree; no document assumes Nodecode Cells are sandboxed or the runtime has been implemented. Cross-product integration ownership is specified in spec ADR-0012/0015/0020.
 
 ## Phase 1 — Nodecode integration feasibility
 
-- Pin a candidate Nodecode version.
-- Verify runtime prerequisites on each target OS and supported launch modes.
+- Use official upstream Nodecode v0.1.23 at commit 4512b74b29585f9d1260edfc60c444ddaa99037e; verify the platform asset SHA-256 from the canonical supply-chain policy.
+- Verify SBCL/runtime prerequisites on Windows, Linux and macOS and supported launch modes.
 - Prototype a Rust supervisor for one long-lived RPC connection.
 - Validate streaming frames, sessions, cancellation, interruption, state reads, shutdown and crash recovery.
-- Ask upstream maintainers about stable API/SDK and Cell compatibility.
+- Validate the documented long-lived RPC interface and Cell compatibility. A native SDK is not required for v1; do not make integration depend on an undocumented embedded API.
 - Measure runtime startup/idle resource cost.
 
-**Exit:** a Rust POC communicates with real Nodecode for multiple turns and documents compatibility/limitations. No host automation is enabled.
+**Exit:** a Rust POC communicates with real Nodecode for multiple turns inside a disposable, restricted test environment and documents compatibility/limitations. No user files, credentials, unrestricted network or host capabilities are available to the POC.
 
 **Tracking:** #21, with #13 for per-OS runtime lifecycle.
 
 ## Phase 2 — per-platform OS security feasibility
 
 - Threat-model Nodecode eval, Cells, child processes, files, credentials and network.
-- Evaluate external OS-specific isolation approaches and broker communication.
+- Implement the selected OS-specific isolation targets from spec ADR-0024: Windows AppContainer + Job Object; Linux Landlock + seccomp + restricted namespaces; macOS signed App Sandbox helper.
 - Prove prohibited direct access is blocked.
 - Verify fail-closed behavior on isolation/broker failure.
 
-**Exit:** OS-enforced isolation passes real denial-path tests independently on every target OS. Otherwise host automation remains deferred.
+**Exit:** OS-enforced isolation passes real denial-path tests independently on every target OS. No model-driven Nodecode turns or host automation run on an OS before this gate passes; unsupported OS builds report the runtime unavailable.
 
 **Tracking:** #4, #22.
 
@@ -157,9 +158,9 @@
 
 ## Critical dependencies
 
-- Phase 1 and 2 can run in parallel, but neither enables host automation.
-- Phase 3 can deliver text-only conversation before the security proof, provided no host capabilities are exposed.
-- Phase 4 and 7 are blocked on Phase 2 security evidence.
+- Phase 1 (RPC compatibility) and Phase 2 (OS isolation) can run in parallel in controlled test environments. Real Nodecode model turns remain disabled on an OS until Phase 2 passes.
+- Phase 3 can develop Host/CLI behavior against fake runtimes before isolation, but real Nodecode model turns are blocked until the OS-specific isolation proof passes.
+- Phase 4 and 7 are blocked on Phase 2 security evidence. Phase 4 may build typed policy/broker contracts and tests with fakes but cannot execute live Nodecode proposals before isolation.
 - GUI and voice must reuse the application API and broker, never build their own policy.
 - Custom model training, wake-word and broad automation are not first-milestone requirements.
 
