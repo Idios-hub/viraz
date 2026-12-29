@@ -26,6 +26,10 @@ The OS vendor mechanisms are not assumed equivalent and are validated separately
 - Broker/policy loss, stale approvals, scope expiry, malformed IPC and isolation setup failures deny new actions and stop active work safely.
 - Revocation closes the broker channel and terminates the complete Nodecode process tree.
 
+Official kernel documentation: [Landlock](https://www.kernel.org/doc/html/latest/userspace-api/landlock.html) and [Seccomp BPF](https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html). Seccomp is expressly not a sandbox alone; use it together with Landlock and namespaces.
+
+Official Windows documentation: [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation) and [Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects). Official macOS documentation: [App Sandbox](https://developer.apple.com/documentation/security/app-sandbox) and [embedding a helper tool in a sandboxed app](https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app).
+
 ## Implementation order
 
 1. Build the Windows AppContainer + Job Object launcher and verify its actual token, ACL, inherited handles and child containment.
