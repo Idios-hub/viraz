@@ -61,6 +61,16 @@ Viraz export/import endpoints follow the common [ADR-0036](https://github.com/Id
 
 Export status/artifact/reference-index reads and import validation are read-only and safe to repeat. If a timeout occurs after snapshot/restore admission, the client queries the known Operation/Task or repeats the identical request with the same key. It never uses a new key while the prior outcome is partial or unknown. API errors use RFC 9457 `application/problem+json` with stable code/status, request ID and retry directive. A 504 is not proof that no export/restore effect occurred.
 
+## 5.2 Streamed output and durable Task state
+
+Viraz distinguishes durable conversation/Task state from transport-only output under ADR-0030 and ADR-0037. Final assistant messages, durable Task transitions, approval decisions and audit records belong to owner-controlled persistent state according to their retention policy. Token deltas, typing indicators, transient diagnostics and progress samples are ephemeral and are not retained or replayed as durable records.
+
+A disconnected or slow client may miss ephemeral deltas. The client must recover authoritative status and the final result from the Viraz Task/session APIs; absence of token frames does not imply failure, cancellation or loss of the Task. Durable event cursors advance only after the client has successfully processed the event and any required projection update.
+
+The Nodecode RPC bridge and Viraz event publisher use bounded queues; they must not retain an unbounded copy of model output in RAM or duplicate complete transcripts in transient stream buffers. Durable Task/result persistence remains distinct from streaming token buffers. No raw Nodecode frame or private provider payload is persisted merely because it was streamed.
+
+Effective per-profile stream limits are exposed through authenticated read-only `GET /.well-known/stream-limits.json` using the common [stream resource limits schema](https://github.com/Idios-hub/spec/blob/main/schemas/stream-resource-limits.schema.json). Queue budgets and stream termination do not change Viraz's durable data ownership, retention or deletion policy.
+
 ## 6. Deletion and retention
 
 Deletion is category-aware. Removing a conversation does not automatically delete a separately saved memory unless linked deletion is requested. Deleting a memory removes applicable derived indexes/caches. Revoking a source stops future indexing and triggers documented removal. Cell/Skill removal handles artifacts and state according to user choice.
