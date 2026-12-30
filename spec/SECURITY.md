@@ -128,6 +128,20 @@ On suspicious behavior, isolation failure or broker protocol violation: deny new
 
 Tests must exercise the actual OS boundary on each supported platform, not only mocked policy functions.
 
-## 12. Related work
+## 12. Product runtime identity versus Nodecode isolation (ADR-0038)
+
+When IDIOS integrates Viraz, it verifies the signed IDIOS product lock and the actual OS process image of the Viraz Rust host before attaching to its private IPC endpoint. Viraz advertises `idios.product-runtime-identity` 1.0.0 and exposes a challenge-bound, no-store runtime identity response. The endpoint reports Viraz's exact profile, build, runtime generation and process-instance UUID; it is not a signature and is not accepted as proof of the executable by itself.
+
+The IDIOS host derives the process peer from the active OS socket/pipe and verifies the process image against the exact locked Viraz executable path/size/SHA-256. Product descriptor and runtime identity are compared over the same authenticated IPC connection. The lock signature and trusted key handling follow the common [ADR-0038](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0038-product-runtime-identity-and-discovery-integrity.md) and [Runtime Identity Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/runtime-identity.md).
+
+**This check is not the Nodecode sandbox.** It verifies which Viraz host build is serving product IPC. Nodecode remains a separate upstream process with its own pinned artifact, executable digest and OS-specific isolation requirements. The Nodecode executable, Cells and their child processes remain restricted under ADR-0024; they do not gain product IPC access, user profile paths or host privileges merely because the parent Viraz process passes runtime identity verification.
+
+ADR-0038 also preserves ADR-0025: OS peer credentials and process-image inspection do not create a security boundary against malicious processes running as the same interactive OS user with full privileges. The signed release lock detects stale/mismatched or accidentally substituted builds; it is not a substitute for OS isolation.
+
+On a valid Viraz restart, the new process has a new runtime-instance UUIDv7 and strictly higher persisted profile generation. Lower generation, same generation with a different instance, process-image mismatch, signature/key failure or descriptor mismatch fails closed. IDIOS revokes old integration sessions/grants; Viraz must not reuse stale generation-bound authorization.
+
+Implementation, signing-key rotation, per-platform process inspection and security conformance remain pending. No platform is considered proven from this specification alone.
+
+## 13. Related work
 
 Issues #4 and #22 are release-blocking for host automation. Issues #8, #10, #12, #18 and #21 define extension, broker, test, provider and runtime integration requirements.
