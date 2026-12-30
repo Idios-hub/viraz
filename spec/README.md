@@ -15,6 +15,14 @@ The selected architecture is:
 - **Hybrid AI is the strategy.** LLMs handle natural-language understanding, reasoning, and language generation. Deterministic Rust services handle policy, validation, execution, scheduling, and state.
 - **Security is externally enforced.** Nodecode has no built-in sandbox. Host automation remains disabled until OS-specific isolation and broker boundaries pass tests on each target platform in Issues #22 and #4.
 
+## 1.1 Optional IDIOS-integrated browser surface
+
+The first-class product interfaces remain Voice, Desktop, and CLI; every Viraz release is not required to provide a Web UI. When a release does expose an assistant UI inside the IDIOS browser shell, that surface is optional per build and MUST follow the canonical [IDIOS integrated UI asset contract](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md).
+
+A UI-enabled Viraz artifact includes a complete `ui-manifest.json` bound to its exact product build. The signed IDIOS release lock (manifest schema 1.1.0) pins its path/size/SHA-256 and UI contract version; the Viraz product descriptor advertises `idios.integrated-ui` in `supported_contracts`, and `GET /.well-known/integrated-ui.json` reports the same manifest digest. IDIOS verifies all assets before mounting the UI. IDIOS owns the HTML shell, global navigation, same-origin routes/API proxy, session hand-off and CSP; Viraz owns only its feature route subtree and interaction behavior. Browser code uses same-origin IDIOS APIs and never talks directly to Nodecode, private IPC, provider endpoints or remote assets.
+
+A Viraz release with no integrated UI manifest remains a valid API/CLI/desktop product release; IDIOS does not infer a browser UI from unlisted package files. Standalone desktop UI is independent of this optional integration surface.
+
 ## 2. Important terminology and runtime semantics
 
 "Independent runtime" means Nodecode remains its own upstream runtime/process, supervised and connected by the Rust host. It does **not** automatically mean spawning one Nodecode process for every logical agent.
