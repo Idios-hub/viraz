@@ -9,6 +9,7 @@ Windows, Linux, and macOS are equal first-class targets. Viraz must not be desig
 | Shared Rust host | Planned | Planned | Planned |
 | CLI | Planned | Planned | Planned |
 | Desktop UI | Planned | Planned | Planned |
+| Optional IDIOS-integrated browser UI | Only with a verified UI manifest | Only with a verified UI manifest | Only with a verified UI manifest |
 | Voice capture / playback | Research required | Research required | Research required |
 | Nodecode Core + SBCL | Compatibility unverified | Compatibility unverified | Compatibility unverified |
 | Nodecode RPC lifecycle | Proof required | Proof required | Proof required |
@@ -18,6 +19,10 @@ Windows, Linux, and macOS are equal first-class targets. Viraz must not be desig
 | CI platform tests | Not implemented | Not implemented | Not implemented |
 
 Planned describes the target, not current support. No platform is production-supported today.
+
+## Integrated browser UI
+
+An IDIOS-integrated browser surface is optional on each platform and release. When present it follows [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md): exact build-bound manifest, complete asset hashes, IDIOS-owned CSP/route/proxy and coupled update/rollback. This row is a target, not evidence that a browser UI exists or is validated on any OS.
 
 ## Architecture rule
 
