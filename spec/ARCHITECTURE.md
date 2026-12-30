@@ -135,6 +135,15 @@ Rust owns Viraz product data: settings, conversations/retention policy, durable 
 
 Nodecode owns its native runtime state/session artifacts as required by upstream. Viraz must document how these are referenced, retained, backed up and migrated without assuming they are the same as Viraz memory. Do not duplicate private context unnecessarily between systems.
 
+
+### Profile-scoped runtime ownership
+
+Viraz runtime and persistence isolation is per product profile. Each writable profile has its own OS-held runtime lock and monotonically increasing generation under ADR-0026; launching or switching to another profile never steals the lock or reuses the first profile's database. Different Viraz profiles may run separate supervised runtime instances subject to resource limits.
+
+The launcher/UI selects an exact Viraz `profile_id`. If no profile ID is supplied and multiple profiles are eligible, Viraz presents its own profile picker. The product default is only a standalone launch convenience; an IDIOS integration must use the exact profile ID in its persisted workspace binding and cannot fall back to default/last-used. Nodecode worker processes receive no profile-catalog authority, profile-store paths or cross-product profile bindings.
+
+Profile creation, archive, Trash/recovery and permanent purge are owner operations. A profile cannot be deleted while active attachments, writes or nonterminal tasks remain without an explicit safe drain; no lease timeout permits lock stealing. See [ADR-0035](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md).
+
 ## 9. cross-platform requirements
 
 Validate independently on Windows, Linux, and macOS:
