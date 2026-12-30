@@ -147,6 +147,18 @@ Validate independently on Windows, Linux, and macOS:
 
 An isolation method is not selected until its actual boundary and usability with broker communication have been demonstrated on that operating system. Do not claim equivalent controls across platforms without evidence.
 
+## Optional IDIOS-integrated browser UI
+
+The Viraz Desktop interface is not automatically an integrated Web surface. A release may supply a separate mountable browser UI to IDIOS, but this is optional and is not a prerequisite for the Voice/Desktop/CLI product baseline.
+
+When present, the release package contains a complete `ui-manifest.json` bound to the exact Viraz product version/build and `idios.integrated-ui` contract version. It inventories all transitive module, stylesheet, worker, font, image, WASM and local data assets with exact sizes and SHA-256 digests. The signed IDIOS product lock pins the manifest; the running Viraz descriptor must echo the same manifest digest and UI contract version.
+
+IDIOS hosts the HTML document, `/viraz` route, `/api/integrations/viraz` same-origin proxy, session hand-off, CSP and static asset paths. Viraz provides only the manifest-declared module/stylesheet mount and controls its feature subtree. Integrated UI code cannot access the Nodecode RPC endpoint, private OS IPC, provider credentials or arbitrary remote provider endpoints. The integrated bundle does not supply a top-level HTML document, relax host CSP, register a service worker or declare remote asset origins.
+
+If a given Viraz release has no manifest, IDIOS exposes no integrated Viraz browser surface for that build; the API/CLI/standalone desktop interfaces may remain available. Runtime and UI assets are switched and rolled back together when a UI manifest is present.
+
+Normative contract: [ADR-0033](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0033-integrated-ui-asset-contract.md).
+
 ## 10. Explicit non-goals
 
 - Copying or forking Nodecode's agent core into Viraz.
