@@ -55,6 +55,24 @@ User can:
 
 Do not copy an unsafe or unsupported Nodecode runtime state into a restore. Document whether native Nodecode state is exported, rebuilt or intentionally excluded.
 
+### 5.1 Integrated workspace backup snapshot contract
+
+Viraz remains the sole owner of its assistant data, task/session records, durable memory, approvals, audit metadata and any Nodecode runtime state explicitly included by the Viraz export policy. IDIOS never opens Viraz's database or copies a live database file. Standalone Viraz export remains independently usable.
+
+For integrated `.idiosbackup` format 1.1, the Viraz export API captures a product-owned immutable snapshot of the exact selected Viraz profile. At the same local consistency boundary, it records the profile ID, UTC snapshot time, durable event stream epoch/watermark, managed-content inventory, outgoing cross-product references, owned object IDs and retained tombstones. It pins or copies the exact content generations represented in that snapshot, then allows normal Viraz writes to continue. Its export archive and content-free `reference-index.json` are streamed and checksummed independently.
+
+IDIOS dispatches Viraz, IDIOS and Shelf snapshot requests concurrently. A complete backup requires a coordinator-measured capture window of at most 30 seconds; this is a bounded set of per-product points in time, not one globally atomic instant. The manifest records `global_atomic_snapshot=false` and Viraz's own snapshot metadata. Viraz MUST NOT claim that its data was captured at exactly the same instant as IDIOS or Shelf.
+
+Viraz's reference index contains only stable IDs, object types, versions, cross-product target identities and retained tombstone metadata. It contains no conversation bodies, memory text, provider secrets, Nodecode private runtime payloads, raw paths or credentials. IDIOS compares these references against IDIOS/Shelf indexes from the same barrier; it does not ask live APIs to retroactively validate the captured backup.
+
+Present, version-changed and known-deleted targets are represented. Missing targets without a retained tombstone and targets outside the selected profile set are unresolved and force a PARTIAL archive. A known-deleted target retains the reference/tombstone state and is not recreated. Explicit external dependencies affect portability, not archive completeness. A complete capture requires all three products to become ready within the coordinator's monotonic 30-second window. If a product does not become ready, or an artifact/reference index/checksum is invalid, IDIOS releases snapshots from that attempt and may retry once with a new barrier ID; no snapshots from different attempts are ever combined. After a failed retry, an explicitly requested PARTIAL archive may contain only snapshots ready within that retry's window. Declining a partial archive releases those snapshots.
+
+If Viraz's snapshot or reference index is unavailable/invalid, IDIOS records the product/profile and stable reason in `unavailable_indexes`, increments `unavailable_index_count`, and marks reconciliation incomplete. It never interprets an uninspected Viraz index as zero references. The reconciliation report itself must be produced and checksummed or no format 1.1 archive is published.
+
+New writers use `org.idios.workspace-backup` 1.1.0; legacy 1.0.0 archives remain recognizable but cannot claim the bounded capture/reference-reconciliation guarantees.
+
+Normative rules: [ADR-0034](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md), [Backup Format 1.1](https://github.com/Idios-hub/spec/blob/main/docs/contracts/backup-format.md), and the [product reference-index schema](https://github.com/Idios-hub/spec/blob/main/schemas/product-backup-reference-index.schema.json).
+
 ## 6. Deletion and retention
 
 Deletion is category-aware. Removing a conversation does not automatically delete a separately saved memory unless linked deletion is requested. Deleting a memory removes applicable derived indexes/caches. Revoking a source stops future indexing and triggers documented removal. Cell/Skill removal handles artifacts and state according to user choice.
