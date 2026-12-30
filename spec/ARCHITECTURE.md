@@ -177,3 +177,18 @@ Viraz session creation, turn submission, and Task cancellation are side-effectin
 GET assistant profile/session/Task and GET event-stream requests are read-only and safe to repeat. Cancellation is an idempotent request, not proof of rollback; clients query the Task and child Operations for authoritative state. Durable Task/Operation state and effect certainty remain under ADR-0029.
 
 All API errors use RFC 9457 `application/problem+json`, stable machine code/status, request ID and mandatory retry directive. 408/429/503 are pre-admission only; post-dispatch 500/502/504 may have uncertain effects and require same-key receipt recovery or owner reconciliation. The shared control-plane response budget is 15 seconds by default/30 seconds maximum for synchronous replies; token/progress streams and quotas remain under the streaming contract/CPD-013.
+
+
+## Stream quotas and backpressure (ADR-0037)
+
+Viraz's public assistant API and Nodecode RPC bridge follow the accepted [Stream Resource Limits and Backpressure Policy](https://github.com/Idios-hub/spec/blob/main/docs/contracts/stream-resource-limits.md) and [ADR-0037](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0037-stream-backpressure-and-resource-quotas.md). Streaming limits are enforced per authenticated OS principal, exact Viraz profile and runtime generation; integrated and standalone clients share that profile's quota.
+
+The common per-profile egress ceiling is eight simultaneous streams, including at most four SSE subscriptions and two export artifact/reference-index transfers, subject to the aggregate cap. Viraz may expose lower effective values. Its application/proxy buffer is at most 256 KiB per egress stream and 2 MiB aggregate per process/profile; each event queue is bounded to 128 events and 256 KiB, one envelope is at most 64 KiB, and the ephemeral output queue is 64 KiB. Queue high-water pauses upstream reads at 75% and resumes below 50%.
+
+Viraz sends SSE heartbeats at least every 15 seconds, limits one event connection to 30 minutes and disconnects a consumer that remains downstream-blocked for 30 seconds. Durable task/session/approval/lifecycle events remain in the owner event log and replay from the last successfully processed cursor. Token/text deltas, typing state and progress samples are ephemeral and may be coalesced or dropped; they never become proof of Task completion.
+
+The Rust host must bound the Nodecode RPC receive queue independently, apply backpressure or stop reading upstream when its bounded output lane is full, and map validated frames into Viraz-owned event types. Raw Nodecode protocol frames are not exposed directly to browser or IDIOS clients. A full/slow downstream queue must not be answered by allowing unbounded accumulation in Rust memory or by dropping durable events.
+
+Disconnecting an SSE/token stream ends only that connection. It does not cancel the durable Viraz Task or Nodecode turn. Missing token deltas are not replayed; the client queries durable Task/session state and consumes the final result through the owner API. Explicit cancellation remains a separate idempotent API command. The common authenticated read-only endpoint `GET /.well-known/stream-limits.json` reports effective values under the `stream-limits-v1` descriptor capability and conforms to the common schema.
+
+These are specification requirements only. Nodecode bridge queue bounds, Viraz task/event behavior, memory limits, cross-platform behavior and slow-consumer recovery remain unimplemented and require future conformance evidence.
