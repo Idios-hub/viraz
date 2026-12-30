@@ -166,3 +166,14 @@ Nodecode/SBCL availability, packaging, RPC behavior, and Cell compatibility must
 ## Security parity and release gates
 
 Isolation is OS-specific, not a single cross-platform checkbox. Evaluate and test Windows, Linux, and macOS independently. Candidate mechanisms may include restricted tokens/AppContainer or dedicated accounts on Windows, namespaces/seccomp/cgroups and dedicated users on Linux, and sandbox profiles/seatbelt or app entitlements on macOS. These are candidates only; none is approved by name alone. A platform is not marked supported for host automation until direct filesystem, process, network, child-process, credential and broker-bypass denial tests pass on that platform. If a platform cannot provide the required boundary, keep host automation disabled there.
+
+
+## HTTP error, idempotency and retry guarantees (ADR-0036)
+
+Viraz's public assistant API follows the common [ADR-0036](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md), [Operation and Event Semantics](https://github.com/Idios-hub/spec/blob/main/docs/contracts/operation-semantics.md), and [Endpoint Error and Retry Matrix](https://github.com/Idios-hub/spec/blob/main/docs/contracts/endpoint-error-retry-matrix.md).
+
+Viraz session creation, turn submission, and Task cancellation are side-effecting commands and require Idempotency-Key. A same-key/same-request retry returns the original session/Task/Operation identity and latest state; it never creates a second session or submits a duplicate turn. Same key with a different semantic request returns 409 `idempotency_key_reused`. A turn that has an uncertain provider/Nodecode handoff is reconciled through the original Task/child Operation; it is not resubmitted with a new key.
+
+GET assistant profile/session/Task and GET event-stream requests are read-only and safe to repeat. Cancellation is an idempotent request, not proof of rollback; clients query the Task and child Operations for authoritative state. Durable Task/Operation state and effect certainty remain under ADR-0029.
+
+All API errors use RFC 9457 `application/problem+json`, stable machine code/status, request ID and mandatory retry directive. 408/429/503 are pre-admission only; post-dispatch 500/502/504 may have uncertain effects and require same-key receipt recovery or owner reconciliation. The shared control-plane response budget is 15 seconds by default/30 seconds maximum for synchronous replies; token/progress streams and quotas remain under the streaming contract/CPD-013.
