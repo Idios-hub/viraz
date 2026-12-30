@@ -29,6 +29,18 @@ Upstream references:
 
 Do not fork or copy Nodecode source to avoid integration work. If upstream API changes, adapt the bridge and compatibility tests rather than silently maintaining a private fork.
 
+## 2.1 Viraz product runtime identity for IDIOS integration (ADR-0038)
+
+The Viraz Rust host is the product runtime whose identity is verified when IDIOS attaches to the assistant integration. It is not interchangeable with its child Nodecode process.
+
+For new integrated releases, the IDIOS signed product lock (schema 1.2.0) includes a monotonic unsigned-64-bit `lock_generation` and pins the Viraz product package and exact Rust executable path/size/SHA-256. Lock replay with a lower generation or changed content under the active generation is rejected; any binary rollback is represented by a newly signed higher-generation lock. Viraz advertises `idios.product-runtime-identity` 1.0.0 in its existing descriptor and exposes private-IPC-only `GET /.well-known/runtime-identity.json`, with the common challenge header and [runtime identity schema](https://github.com/Idios-hub/spec/blob/main/schemas/runtime-identity.schema.json). IDIOS verifies the actual process image from the connected OS pipe/socket and compares descriptor/runtime identity on the same connection. It also checks the profile runtime generation and process-instance UUID; a restart requires a new instance and higher generation.
+
+A standalone Viraz process is attachable only when its exact binary/build matches the currently signed IDIOS lock. A mismatched runtime is left intact and no second writer is started. Identity failure disables only the assistant integration. This is a build-consistency check inside ADR-0025's OS-user trust boundary, not a stronger same-user security guarantee.
+
+Nodecode remains a separate process pinned by its own upstream repository/tag/commit/asset digest under ADR-0022. Runtime identity of Viraz does not establish Nodecode's identity, safety or isolation; the selected per-OS sandbox and broker restrictions in ADR-0024 remain mandatory. Nodecode does not implement the Viraz product runtime identity endpoint and never receives the product lock trust keys or IDIOS IPC handles.
+
+See the canonical [ADR-0038](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0038-product-runtime-identity-and-discovery-integrity.md) and [Runtime Identity Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/runtime-identity.md). Product signing, actual image checks and cross-platform attach remain future conformance work.
+
 ## 3. Nodecode Cells
 
 Cells are Common Lisp/ASDF systems loaded into Nodecode. They may provide Viraz-specific Nodecode commands, hooks or thin glue.

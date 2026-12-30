@@ -23,6 +23,7 @@
 | D-015 | Host automation remains disabled until external OS-specific isolation is verified. | Nodecode has no built-in sandbox; process separation alone is insufficient. |
 | D-016 | No model, transcript, wake phrase, Cell or Skill can approve its own action. | Approval and enforcement remain outside generated/reasoning code. |
 | D-017 | Memory, Skills/Cells, datasets and model weights have separate lifecycles. | Prevent silent learning and self-promotion. |
+| D-018 | IDIOS-integrated Viraz runtime identity is bound to the signed product lock and OS-derived live process image. | IDIOS verifies the pinned Rust executable, Viraz reports a challenge-bound runtime identity, and Nodecode remains independently pinned/isolated; this does not change the OS-user trust boundary. |
 
 ## Cross-platform target
 
