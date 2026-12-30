@@ -6,6 +6,22 @@
 
 Keep user data under user control and separate operational state, conversations, durable memory, indexed sources, tasks, approvals, Skills, provider metadata, Nodecode references and audit. Do not select a database without test durability, concurrency, migration, encryption, backup and resource footprint independently on each target OS.
 
+## 1.1 Profile identity and lifecycle
+
+Viraz owns a local profile catalog in its launcher/supervisor control plane for the authenticated OS principal, separate from each profile's data store and available before a profile runtime is attached. It may manage multiple independent Viraz profiles in v1. Each profile has an owner-generated immutable UUIDv7 `profile_id`; the identity is namespaced by `product_id=viraz` and is never the IDIOS workspace ID, a display name or a filesystem path. The profile catalog is separate from individual profile stores so a profile can be listed, archived, recovered or deleted without opening another profile's database. It exposes a monotonically increasing `catalog_revision`, incremented atomically for profile/default/lifecycle mutations; IDIOS revalidates exact bindings against the latest catalog before attaching.
+
+Each Viraz profile owns its own configuration, tasks, conversations, durable memory, provider metadata, approval/policy state and audit records as defined in this document. Nodecode remains a separate upstream runtime with its own native state; it is not a Viraz or IDIOS profile authority.
+
+Viraz advertises `{contract_id: idios.product-profiles, version: 1.0.0}` in its product descriptor `supported_contracts` whenever this API is enabled, and its signed IDIOS product-lock entry pins the exact same pair in `additional_contracts`. It owns profile create, rename, default selection, archive, Trash/recovery and explicitly confirmed permanent purge through the [Product Profile Management Contract](https://github.com/Idios-hub/spec/blob/main/docs/contracts/profile-management.md) and [Product Integration Contract §§2.1–2.3](https://github.com/Idios-hub/spec/blob/main/docs/contracts/product-integration.md). Profile IDs remain stable through rename, archive/recovery and in-place schema migration. A product catalog has at most one default, which is a standalone launch convenience only; it is never an implicit IDIOS workspace binding. A catalog may be empty after the user deliberately deletes the last profile and then presents first-run setup rather than silently recreating data.
+
+IDIOS stores an explicit binding from its workspace profile to one exact Viraz `profile_id`. Each IDIOS workspace may bind at most one Viraz profile, and each Viraz profile may be actively bound to at most one IDIOS workspace in v1. Standalone Viraz may attach as another client to the same owner runtime. Viraz does not own or edit the IDIOS binding registry and never infers an IDIOS workspace from its default/last-used profile. A missing, archived or deleted profile is reported as unavailable; no fallback profile is selected.
+
+Deleting an IDIOS workspace only detaches its Viraz binding. It never deletes Viraz conversations, memory, tasks, approvals, audit or provider metadata. Archiving or moving a Viraz profile to Trash through standalone Viraz increments its catalog revision and may emit a redacted lifecycle invalidation; IDIOS marks its exact binding unavailable but reserves the same profile ID. Restoring that same profile may return the binding to `bound` after revalidation. Permanent purge leaves the binding unavailable until explicit detach/rebind. No deletion cascades into IDIOS or Shelf. Archiving an IDIOS workspace preserves the external binding reservation but disables integrated use; moving the workspace to Trash detaches/releases it, and recovery requires explicit rebinding.
+
+During restore, Viraz allocates a new staging profile ID. IDIOS supplies the complete source-to-target mapping keyed by product and source profile ID. Viraz rewrites only the cross-product profile references within Viraz-owned records; it never edits IDIOS/Shelf records or reuses the source profile ID as a target identity. In-place schema migration preserves the current Viraz profile ID.
+
+Normative decision: [ADR-0035](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md).
+
 ## 2. Logical data domains
 
 | Domain | Examples | Access rule |
