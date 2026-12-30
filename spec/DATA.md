@@ -55,6 +55,12 @@ User can:
 
 Do not copy an unsafe or unsupported Nodecode runtime state into a restore. Document whether native Nodecode state is exported, rebuilt or intentionally excluded.
 
+## 5.1 Export and restore HTTP retry semantics
+
+Viraz export/import endpoints follow the common [ADR-0036](https://github.com/Idios-hub/spec/blob/main/docs/decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md) and [Endpoint Error and Retry Matrix](https://github.com/Idios-hub/spec/blob/main/docs/contracts/endpoint-error-retry-matrix.md). Snapshot preparation, restore staging, activation and cancellation are side-effecting commands and require Idempotency-Key. Replaying a same-key/same-request returns the same snapshot/restore Operation or Task; it never allocates a second staging profile or commits a second restore.
+
+Export status/artifact/reference-index reads and import validation are read-only and safe to repeat. If a timeout occurs after snapshot/restore admission, the client queries the known Operation/Task or repeats the identical request with the same key. It never uses a new key while the prior outcome is partial or unknown. API errors use RFC 9457 `application/problem+json` with stable code/status, request ID and retry directive. A 504 is not proof that no export/restore effect occurred.
+
 ## 6. Deletion and retention
 
 Deletion is category-aware. Removing a conversation does not automatically delete a separately saved memory unless linked deletion is requested. Deleting a memory removes applicable derived indexes/caches. Revoking a source stops future indexing and triggers documented removal. Cell/Skill removal handles artifacts and state according to user choice.
