@@ -67,7 +67,7 @@ Viraz distinguishes durable conversation/Task state from transport-only output u
 
 A disconnected or slow client may miss ephemeral deltas. The client must recover authoritative status and the final result from the Viraz Task/session APIs; absence of token frames does not imply failure, cancellation or loss of the Task. Durable event cursors advance only after the client has successfully processed the event and any required projection update.
 
-The Nodecode RPC bridge and Viraz event publisher use bounded queues; they must not retain an unbounded copy of model output in RAM or duplicate complete transcripts in transient stream buffers. Durable Task/result persistence remains distinct from streaming token buffers. No raw Nodecode frame or private provider payload is persisted merely because it was streamed.
+The Nodecode RPC bridge and Viraz event publisher use bounded queues; they must not retain an unbounded copy of model output in RAM or duplicate complete transcripts in transient stream buffers. Durable Task/result persistence remains distinct from streaming token buffers. The Viraz durable-event queue is capped at 128 events/192 KiB and the ephemeral queue at 64 KiB within the shared 256 KiB per-stream egress budget. No raw Nodecode frame or private provider payload is persisted merely because it was streamed.
 
 Effective per-profile stream limits are exposed through authenticated read-only `GET /.well-known/stream-limits.json` using the common [stream resource limits schema](https://github.com/Idios-hub/spec/blob/main/schemas/stream-resource-limits.schema.json). Queue budgets and stream termination do not change Viraz's durable data ownership, retention or deletion policy.
 
