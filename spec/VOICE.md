@@ -54,7 +54,13 @@ Capture, wake-word, STT and TTS are independent replaceable contracts. Compare a
 
 Hex is only a candidate, not a selected dependency. All provider claims must be revalidated against current Windows, Linux, and macOS support.
 
-## 7. Open questions
+## 7. Provider-neutral contracts and MVP direction
+
+STT and TTS are separate, versioned, provider-neutral contracts owned by the Rust Host. Each provider is an adapter; application and Nodecode contracts must not expose provider-specific types. STT supports normalized partial/final events where available, explicit finish/cancel semantics and bounded buffering. Batch-only providers may omit partial events rather than fabricate streaming. TTS is independently selectable and interruptible; it is not required for the first STT MVP. Provider capabilities, language tags, formats, locality/network behavior, cancellation, versions and provenance are declared rather than inferred.
+
+**MVP direction:** TinyASR is the first planned local STT adapter. This is not a benchmark win or a permanent dependency. Issue #2 continues comparative evaluation. Whisper or another engine can be added later behind the same contract. Assistant speech output is a later TTS milestone and must not be coupled to the selected STT engine. See [VOICE-PROVIDERS.md](VOICE-PROVIDERS.md) and Issue #50.
+
+## 8. Open questions
 
 - Which audio capture API and global shortcut approach?
 - Which local wake detector and phrase model?
