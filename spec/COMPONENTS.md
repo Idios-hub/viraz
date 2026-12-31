@@ -27,6 +27,8 @@ Nodecode may return proposed tool/capability requests. It never receives direct 
 | platform executors | One narrow, typed OS action family each | Expanding their permissions |
 | Data service | Settings, tasks, memory, indexes, migrations and retention | Silent memory promotion |
 | Provider adapters | Explicit local/remote provider I/O | Unbounded access to private data |
+| STT provider adapter | Converts bounded audio sessions into normalized transcript events under the STT contract | Application-level provider-specific types or authorization |
+| TTS provider adapter | Converts text requests into normalized audio output under the TTS contract | Audio device ownership, playback policy or operation execution |
 | Viraz Skill registry | Workflow metadata, provenance, validation and lifecycle | Granting authority from a manifest |
 | Observability | Redacted diagnostic and security events | Secrets, raw audio or unrestricted content logs |
 
