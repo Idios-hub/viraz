@@ -39,6 +39,10 @@
 | VRZ-VOICE-006 | TTS is optional, provider-neutral and interruptible | VOICE | #3 |
 | VRZ-VOICE-007 | Microphone, monitoring, recording and processing states are distinct | VOICE, UX | #1, #6 |
 | VRZ-VOICE-008 | Raw audio is not retained or transmitted remotely by default | VOICE, SECURITY | #1, #2 |
+| VRZ-VOICE-009 | STT and TTS use independent, versioned provider-neutral contracts; provider-specific types do not cross into the application API | VOICE, COMPONENTS | #3, #34, #50 |
+| VRZ-VOICE-010 | STT sessions normalize partial/final events where supported and define bounded buffering, finish, cancellation and failure semantics | VOICE, TESTING | #2, #12, #34, #50 |
+| VRZ-VOICE-011 | TinyASR is the first planned local STT adapter for MVP, without making it a mandatory core dependency or final benchmark winner | VOICE, DECISIONS | #2, #34, #50 |
+| VRZ-VOICE-012 | TTS is independently configurable and interruptible; it may be deferred beyond the first STT MVP | VOICE, TESTING | #3, #34 |
 
 ## AI, tools and integrations
 

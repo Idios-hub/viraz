@@ -76,7 +76,13 @@ Metrics:
 
 Raw evaluation audio requires explicit consent and controlled retention. Production raw audio is not retained by default.
 
-## 5. Model and agent evaluation
+## 5. Voice provider contract tests
+
+Run the same conformance suite against every STT and TTS adapter. Cover provider identity/version and capability declarations; valid and empty input; malformed or unsupported formats; unsupported language; batch versus streaming behavior; partial/final event ordering; bounded buffering/backpressure; finish, cancellation and timeout; device removal where applicable; provider crash; shutdown and cleanup; and no duplicate application turn after retry or reconnect. A batch-only provider must pass without emitting synthetic partial events.
+
+For STT, measure Persian, English and code-switched WER/CER, cold/warm latency, real-time factor, model load time, CPU/RAM/GPU, noise behavior and offline/network behavior. For TTS, record supported language/voice combinations, intelligibility/naturalness methodology, first-audio and total latency, interruption latency, resource use and offline/network behavior. Record hardware, OS, provider/model/runtime versions, configuration, dataset provenance, license and test commands. TinyASR is the first MVP adapter, but it does not bypass comparative evaluation in Issue #2.
+
+## 6. Model and agent evaluation
 
 Use held-out test sets. Measure:
 - Persian/English task completion and factuality.
@@ -90,11 +96,11 @@ Use held-out test sets. Measure:
 
 Record Nodecode version, model/runtime, quantization, settings, hardware, dataset and test commands.
 
-## 6. Resource and reliability tests
+## 7. Resource and reliability tests
 
 Measure cold/warm startup, idle memory, peak memory, CPU/GPU, stream backpressure, provider timeout, cancellation, long session behavior, crash recovery and multiple logical sessions. Do not equate logical agent count with process count.
 
-## 7. Observability tests
+## 8. Observability tests
 
 Logs must:
 - Include request/task/session/correlation identifiers.
@@ -103,7 +109,7 @@ Logs must:
 - Distinguish denied, failed, cancelled, timed out, partial and outcome-unknown.
 - Diagnose failures without granting broad access to user data.
 
-## 8. Release gates
+## 9. Release gates
 
 A capability is not ready until:
 - Functional and schema tests pass.
@@ -116,11 +122,11 @@ A capability is not ready until:
 
 Any failure in a security gate blocks the affected capability even if the happy path works.
 
-## 9. Reproducibility
+## 10. Reproducibility
 
 Every report records OS build, hardware, runtime and dependency versions, Nodecode revision, model/provider version, configuration, dataset provenance, test command, seeds where relevant, raw metrics and known limitations.
 
-## 10. Open questions
+## 11. Open questions
 
 - Which test framework and CI matrix?
 - Which supported versions for each target OS are supported?

@@ -94,8 +94,9 @@
 ## Phase 8 — Voice
 
 - Implement explicit PTT capture.
-- Benchmark and add Persian/English STT.
-- Add optional TTS and interruption/device management.
+- Define and implement provider-neutral STT/TTS contracts owned by Rust.
+- Use TinyASR as the first planned local STT adapter; keep comparative STT benchmark #2 active.
+- Add optional TTS independently, with interruption/device management; TTS is not required for the first STT MVP.
 - Add local wake-word only after PTT reliability.
 
 **Exit:** PTT-only zero-capture-before-activation test passes; speech failures do not cause duplicate side effects.
@@ -170,6 +171,8 @@
 | #1 | cross-platform audio capture, PTT and wake-word |
 | #2 | Persian/English STT evaluation |
 | #3 | TTS interface and evaluation |
+| #34 | provider-neutral cross-platform voice pipeline |
+| #50 | TinyASR first local STT adapter implementation |
 | #4 | per-platform OS security and sandbox validation |
 | #5 | Hybrid local model/resource benchmarks |
 | #6 | Desktop GUI |
