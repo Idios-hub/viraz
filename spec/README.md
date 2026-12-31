@@ -36,6 +36,7 @@ A Nodecode Cell is not the same thing as a Viraz Skill. A Cell extends Nodecode 
 | [INTEGRATIONS.md](INTEGRATIONS.md) | Nodecode integration, providers, external data flows and network permissions |
 | [MODELS.md](MODELS.md) | Hybrid AI strategy, model ownership, resource policy and evaluation |
 | [VOICE.md](VOICE.md) | Audio ownership, wake-word, PTT, STT and TTS |
+| [VOICE-PROVIDERS.md](VOICE-PROVIDERS.md) | Provider-neutral STT/TTS contracts, TinyASR MVP direction and conformance |
 | [UX.md](UX.md) | Voice, desktop, CLI, approvals, localization and accessibility |
 | [DATA.md](DATA.md) | Persistence, schema, backup, export, migration and recovery |
 | [MEMORY.md](MEMORY.md) | Ephemeral context, durable memory, provenance, retention and deletion |
