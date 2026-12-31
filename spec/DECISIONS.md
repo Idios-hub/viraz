@@ -23,6 +23,9 @@
 | D-015 | Host automation remains disabled until external OS-specific isolation is verified. | Nodecode has no built-in sandbox; process separation alone is insufficient. |
 | D-016 | No model, transcript, wake phrase, Cell or Skill can approve its own action. | Approval and enforcement remain outside generated/reasoning code. |
 | D-017 | Memory, Skills/Cells, datasets and model weights have separate lifecycles. | Prevent silent learning and self-promotion. |
+| D-018 | STT and TTS are separate, versioned, provider-neutral contracts owned by the Rust Host. | Provider-specific engines remain replaceable adapters; application and Nodecode contracts do not depend on vendor types. |
+| D-019 | TinyASR is the first planned local STT adapter for the Viraz MVP. | This is an MVP sequencing choice, not a benchmark winner or permanent dependency; Issue #2 remains active. |
+| D-020 | TTS is independently selectable and is not required for the first STT MVP. | Viraz can accept speech and return text before spoken responses are implemented. |
 
 ## Cross-platform target
 
@@ -59,7 +62,9 @@ Windows, Linux, and macOS are equal first-class product targets. Shared Rust ser
 - How will Nodecode/SBCL be installed, provisioned and updated on Windows, Linux, and macOS?
 - Which GUI toolkit and desktop process model?
 - Which storage and search/index technologies?
-- Which microphone capture, PTT shortcut, wake-word, STT and TTS providers?
+- Which microphone capture, PTT shortcut and wake-word providers?
+- Which STT provider wins the comparative Persian/English benchmark after TinyASR MVP integration?
+- Which TTS providers and Persian/English voices meet quality, latency and resource targets?
 - Which local LLM and embedding models meet quality/resource budgets?
 - Which credential store and encryption/recovery strategy?
 - Which installer and update mechanism should each target OS use?
